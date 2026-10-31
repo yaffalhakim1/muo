@@ -108,7 +108,17 @@ func (r *Reader) FrameView(c *ui.Context) {
 	r.applyRestore()
 	r.shortcuts(c)
 	if r.settings {
-		r.settingsView(c)
+		// The two panes change places with a brief crossfade, not a slide:
+		// neither pane is in front of the other, so a slide would invent a
+		// direction the relationship does not have. No exit ghost: the pane
+		// going away is gone, and the arrival is the only event to animate.
+		root := ui.Column(c).Fill()
+		root.Transition(ui.ElementTransition{
+			Enter:    &ui.Motion{Opacity: 0},
+			Duration: 150 * animationUnit,
+			Ease:     ui.EaseOut,
+		})
+		root.Children(func() { r.settingsView(c) })
 		return
 	}
 	r.frameView(c)
@@ -132,6 +142,16 @@ func (r *Reader) frameView(c *ui.Context) {
 		// The material shows where the view draws no background, so the root
 		// paints none and the panes leave their own transparent.
 		c.Root().Background(ui.Transparent)
+	} else {
+		// The paper goes to its new colour rather than snapping there when the
+		// appearance changes: a page that switches light and dark in one frame
+		// reads as a flash, where one that settles over 180 ms reads as the
+		// light changing. Hosted here and on the page's scroll only — the
+		// controls may snap, and do.
+		c.Root().Background(c.Root().AnimateColor("paper", palette(appearanceDark(c)).paper, ui.Animation{
+			Duration: 180 * animationUnit,
+			Ease:     ui.EaseOut,
+		}))
 	}
 
 	bar := c.TitleBar()
@@ -162,7 +182,10 @@ func (r *Reader) frameView(c *ui.Context) {
 		r.outlinePane(c, r.outReveal)
 	})
 
-	// The header floats over the page, so it is built after it.
+	// The header floats over the page, so it is built after it. Its inset in
+	// the reading column stays at headerHeight whether Zen is on or off, so
+	// entering Zen slides the chrome away and the text keeps its place to the
+	// line — which is the whole point of the mode.
 	r.headerOverlay(c, bar, left, right)
 
 	// The shortcuts sheet is over everything, because it answers for all of it.
@@ -170,8 +193,13 @@ func (r *Reader) frameView(c *ui.Context) {
 		ui.Overlay(c, func() { r.shortcutsOverlay(c) })
 	}
 
-	// The footer is the window's, not the page's.
-	r.footer(c)
+	// The footer is the window's, not the page's — and it has no place in a
+	// reading mode: it goes with the header, without a slide of its own,
+	// because a second object travelling while the reader settles in is a
+	// motion the window does not need.
+	if !r.zen {
+		r.footer(c)
+	}
 
 	// The bar is over everything: it is the one mark that belongs to the document
 	// rather than to the window.
@@ -187,10 +215,26 @@ func (r *Reader) frameView(c *ui.Context) {
 // `sticky` with a backdrop blur, which is only a backdrop blur because content
 // scrolls under it. As an overlay the page can also scroll behind it, which is
 // what makes the hairline under the header the only separation it needs.
+//
+// Zen slides it away rather than unbuilt it: the header's box collapses to its
+// own height times the reveal, so the bar travels up out of the window while
+// the page — whose inset never changes — keeps its place to the line.
 func (r *Reader) headerOverlay(c *ui.Context, bar ui.TitleBar, left, right bool) {
-	ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(headerHeight).Children(func() {
-		r.header(c, bar, left, right)
-	})
+	row := ui.Row(c).Fill()
+	// The reveal rides the same spring the panels do: one restrained slide is
+	// the window's whole motion vocabulary, and Zen is a panel in spirit —
+	// a piece of chrome yielding its room to the page.
+	h := row.AnimateTo("zenHeader", boolToFloat(!r.zen), panelSlide(c))
+	ui.Box(c).Absolute().Top(0).Left(0).Right(0).
+		Height(headerHeight).
+		Transform(ui.Translation(0, -headerHeight*(1-h))).
+		Opacity(h).
+		Children(func() {
+			if r.zen {
+				return
+			}
+			r.header(c, bar, left, right)
+		})
 }
 
 // pageView is the reading column, with the scroll under it.
@@ -225,25 +269,43 @@ func (r *Reader) readingColumnView(c *ui.Context, bar ui.TitleBar, top float32) 
 					inset += findBarHeight
 				}
 				if r.doc.Format == FormatPDF {
-					ui.Scroll(c).Fill().TrackScroll(&r.contentScroll).
-						Background(pal.paperColor()).
-						ScrollbarInsets(inset, 0, 0).
-						Children(func() { r.pdfContent(c, pal, inset) })
+					sc := ui.Scroll(c).Fill().TrackScroll(&r.contentScroll).
+						ScrollbarInsets(inset, 0, 0)
+					sc.Background(sc.AnimateColor("paper", pal.paperColor(), ui.Animation{
+						Duration: 180 * animationUnit,
+						Ease:     ui.EaseOut,
+					}))
+					sc.Children(func() { r.pdfContent(c, pal, inset) })
 				} else {
-					ui.Scroll(c).Fill().TrackScroll(&r.contentScroll).
-						Background(pal.paperColor()).
+					sc := ui.Scroll(c).Fill().TrackScroll(&r.contentScroll).
 						Padding(pageMargin+inset, pageMargin, pageBottomMargin+pageMargin, pageMargin).
-						ScrollbarInsets(inset, 0, 0).
-						Children(func() { r.pageContent(c, pal) })
+						ScrollbarInsets(inset, 0, 0)
+					sc.Background(sc.AnimateColor("paper", pal.paperColor(), ui.Animation{
+						Duration: 180 * animationUnit,
+						Ease:     ui.EaseOut,
+					}))
+					sc.Children(func() { r.pageContent(c, pal) })
 				}
 
 				// Find sits in its own row under the header, which the scroll has
 				// already made room for: a bar laid over the text would hide the
 				// first match it is counting.
 				if r.finding {
+					// Find is a mode, and it arrives and leaves the way the
+					// window's other modes do: briefly, eased out, without a
+					// spring. The exit mirrors the entry, so closing looks
+					// like opening run backwards rather than like something
+					// disappearing.
 					ui.Row(c).Absolute().Top(top).Left(0).Right(0).
 						Height(findBarHeight).Padding(0, pageMargin/2).
-						AlignItems(ui.Center).Children(func() { r.findBar(c) })
+						AlignItems(ui.Center).
+						Transition(ui.ElementTransition{
+							Enter:    &ui.Motion{Y: -8, Opacity: 0},
+							Exit:     &ui.Motion{Y: -8, Opacity: 0},
+							Duration: 160 * animationUnit,
+							Ease:     ui.EaseOut,
+						}).
+						Children(func() { r.findBar(c) })
 				}
 			}
 		})
@@ -314,7 +376,7 @@ func (r *Reader) shortcuts(c *ui.Context) {
 	case c.Shortcut(cmd, ui.KeyO):
 		r.Open()
 	case c.Shortcut(cmd, ui.KeyF):
-		r.finding = !r.finding
+		r.setFinding(!r.finding)
 	case c.Shortcut(cmd, ui.KeyComma):
 		r.settings = !r.settings
 	case c.Shortcut(cmd, ui.KeyZ):

@@ -190,7 +190,7 @@ func (r *Reader) headerCommands(c *ui.Context, left, right bool) {
 	ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Shrink(0).Children(func() {
 		if r.doc != nil {
 			if headerButton(c, iconSearch, "Find in Document", r.finding).Clicked() {
-				r.finding = !r.finding
+				r.setFinding(!r.finding)
 			}
 		}
 
@@ -227,13 +227,22 @@ func headerButton(c *ui.Context, mark *ui.SVG, label string, active bool) ui.Ele
 		Background(ui.Transparent).BorderWidth(0).
 		TextColor(t.TextMuted).
 		Label(label).Tooltip(label)
+	// The face goes to its target rather than snapping there, on the same
+	// 120 ms the panels' rows take: one rule for every hoverable surface.
+	face := ui.Transparent
 	switch {
 	case active:
-		b.Background(t.SurfaceHover)
-		b.BorderWidth(1).BorderColor(t.Border)
-		b.TextColor(t.Text)
+		face = t.SurfaceHover
 	case b.Hovered():
-		b.Background(t.SurfaceHover)
+		face = t.SurfaceHover
+		b.TextColor(t.Text)
+	}
+	b.Background(b.AnimateColor("bg", face, ui.Animation{
+		Duration: 120 * animationUnit,
+		Ease:     ui.EaseOut,
+	}))
+	if active {
+		b.BorderWidth(1).BorderColor(t.Border)
 		b.TextColor(t.Text)
 	}
 	b.Children(func() { ui.Icon(c, mark).Size(16, 16) })
@@ -248,13 +257,22 @@ func zenButton(c *ui.Context, on bool) ui.Element {
 		Background(ui.Transparent).BorderWidth(0).
 		TextColor(t.TextMuted).
 		Label("Zen Mode").Tooltip("Zen Mode")
+	// The face goes to its target rather than snapping there, on the same
+	// 120 ms every hoverable surface in the window takes.
+	face := ui.Transparent
 	switch {
 	case on:
-		b.Background(t.SurfaceHover)
-		b.BorderWidth(1).BorderColor(t.Border)
-		b.TextColor(t.Text)
+		face = t.SurfaceHover
 	case b.Hovered():
-		b.Background(t.SurfaceHover)
+		face = t.SurfaceHover
+		b.TextColor(t.Text)
+	}
+	b.Background(b.AnimateColor("bg", face, ui.Animation{
+		Duration: 120 * animationUnit,
+		Ease:     ui.EaseOut,
+	}))
+	if on {
+		b.BorderWidth(1).BorderColor(t.Border)
 		b.TextColor(t.Text)
 	}
 	b.Children(func() {

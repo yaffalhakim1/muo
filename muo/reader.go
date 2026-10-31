@@ -62,6 +62,11 @@ type Reader struct {
 	// contentScrollAt and pdfScrollAt are where Find last put each page, so that
 	// choosing a match the page has already moved away from scrolls again.
 	contentScrollAt float32
+	// lastProgress is the reading progress the pill last showed, so its
+	// numeric roll knows which way the number is moving.
+	lastProgress float64
+	// lastViewing is the PDF page the counter last showed, for the same reason.
+	lastViewing int
 
 	cfg settingsState
 

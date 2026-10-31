@@ -140,9 +140,16 @@ func (r *Reader) pill(c *ui.Context) {
 
 			pillDivider(c)
 
+			// The number rolls rather than swaps: the digits that stay stay,
+			// and the ones that change come up from below — or down, reading
+			// backwards, when the reader scrolls up. Progress is the one
+			// number in the window that changes while the reader watches.
+			decreasing := r.readingProgress() < r.lastProgress
+			r.lastProgress = r.readingProgress()
 			ui.Text(c, percentLabel(r.readingProgress())).
 				Font("monospace").FontSize(typeFootnote).FontWeight(500).
-				FontFeatures("tnum").TextColor(t.Text).SingleLine()
+				FontFeatures("tnum").TextColor(t.Text).SingleLine().
+				ContentTransition(ui.ContentTransition{Numeric: true, Down: decreasing})
 		})
 	})
 }
@@ -181,9 +188,15 @@ func pillButton(c *ui.Context, label, tip string) ui.Element {
 		Background(ui.Transparent).BorderWidth(0).
 		TextColor(t.TextMuted).
 		Label(tip).Tooltip(tip)
+	// The face fades in over the same 120 ms the rows of the panels take.
+	face := ui.Transparent
 	if b.Hovered() {
-		b.Background(t.SurfacePressed)
+		face = t.SurfacePressed
 		b.TextColor(t.Text)
 	}
+	b.Background(b.AnimateColor("bg", face, ui.Animation{
+		Duration: 120 * animationUnit,
+		Ease:     ui.EaseOut,
+	}))
 	return b
 }

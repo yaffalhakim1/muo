@@ -28,16 +28,16 @@ func (r *Reader) settingsView(c *ui.Context) {
 		// controls, which sit over the content when the title bar is inset.
 		ui.Row(c).Height(titleBarHeight).Shrink(0).AlignItems(ui.Center).
 			Padding(0, settingsInsetRight(bar), 0, settingsInsetLeft(bar)).Children(func() {
-				ui.Text(c, "Reading Settings").FontSize(typeTitle3).FontWeight(600).
-					LetterSpacing(-0.1)
-				ui.Spacer(c)
-				// Done is not the accent-filled primary it was: nothing is being
-				// committed here, since every change applies as it is made, so the
-				// way out should not be the loudest thing in the pane.
-				if ui.Button(c, "Done").Clicked() {
-					r.settings = false
-				}
-			})
+			ui.Text(c, "Reading Settings").FontSize(typeTitle3).FontWeight(600).
+				LetterSpacing(-0.1)
+			ui.Spacer(c)
+			// Done is not the accent-filled primary it was: nothing is being
+			// committed here, since every change applies as it is made, so the
+			// way out should not be the loudest thing in the pane.
+			if ui.Button(c, "Done").Clicked() {
+				r.settings = false
+			}
+		})
 
 		ui.Scroll(c).Fill().Children(func() {
 			ui.Row(c).FillWidth().

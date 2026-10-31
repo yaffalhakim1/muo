@@ -173,11 +173,23 @@ func (r *Reader) openFilesList(c *ui.Context) {
 			row := ui.ButtonBase(c).FillWidth().Radius(6).
 				Padding(t.Space(1.5), t.Space(2)).
 				Label(d.Title).Tooltip(d.Path)
+			// The row's face goes to its target rather than snapping there: a
+			// face that fades in over 120 ms reads as the pointer arriving,
+			// where one that appears reads as a flash. The same rule every
+			// hoverable row in the window follows.
+			face := ui.Transparent
 			switch {
 			case active:
-				row.Background(t.SurfaceHover).Border(1, t.Border.Alpha(0.6))
+				face = t.SurfaceHover
 			case row.Hovered():
-				row.Background(t.SurfaceHover.Alpha(0.6))
+				face = t.SurfaceHover.Alpha(0.6)
+			}
+			row.Background(row.AnimateColor("bg", face, ui.Animation{
+				Duration: 120 * animationUnit,
+				Ease:     ui.EaseOut,
+			}))
+			if active {
+				row.Border(1, t.Border.Alpha(0.6))
 			}
 			row.Children(func() {
 				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(1.5)).Children(func() {
@@ -227,9 +239,14 @@ func (r *Reader) recentFilesList(c *ui.Context) {
 			row := ui.ButtonBase(c).FillWidth().Radius(6).Justify(ui.Start).
 				Padding(t.Space(1.5), t.Space(1.5)).
 				Label(filepath.Base(path)).Tooltip(path)
+			face := ui.Transparent
 			if row.Hovered() {
-				row.Background(t.SurfaceHover.Alpha(0.6))
+				face = t.SurfaceHover.Alpha(0.6)
 			}
+			row.Background(row.AnimateColor("bg", face, ui.Animation{
+				Duration: 120 * animationUnit,
+				Ease:     ui.EaseOut,
+			}))
 			row.Children(func() {
 				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(1.5)).Children(func() {
 					mark := iconDocument
@@ -341,23 +358,39 @@ func (r *Reader) outlineList(c *ui.Context) {
 					Padding(t.Space(0.5), t.Space(1)).
 					PaddingStart(float32(depth)*10 + t.Space(1)).
 					Label(h.Text).Tooltip(h.Text)
+				face := ui.Transparent
 				switch {
 				case active:
-					row.Background(t.SurfaceHover.Alpha(0.8))
+					face = t.SurfaceHover.Alpha(0.8)
 				case row.Hovered():
-					row.Background(t.SurfaceHover.Alpha(0.5))
+					face = t.SurfaceHover.Alpha(0.5)
 				}
+				row.Background(row.AnimateColor("bg", face, ui.Animation{
+					Duration: 120 * animationUnit,
+					Ease:     ui.EaseOut,
+				}))
 				row.Children(func() {
 					ink := t.TextMuted
 					if active {
 						ink = t.Text
-						// The reader's place is marked by a dot on the track as
-						// well as by the row's face: a tint alone is a signal a
-						// reader who cannot separate hues would miss.
-						ui.Box(c).Size(5, 5).Radius(3).Shrink(0).
-							Margin(0, t.Space(1), 0, 0).
-							Background(t.Text.Alpha(0.75))
 					}
+					// The reader's place is marked by a dot on the track as well
+					// as by the row's face: a tint alone is a signal a reader who
+					// cannot separate hues would miss. The dot is always drawn
+					// and its colour goes to transparent when the row is not the
+					// current one — one that appears and disappears reads as a
+					// flicker, where one that only changes colour reads as the
+					// place moving.
+					on := ui.Transparent
+					if active {
+						on = t.Text.Alpha(0.75)
+					}
+					dot := ui.Box(c).Size(5, 5).Radius(3).Shrink(0).
+						Margin(0, t.Space(1), 0, 0)
+					dot.Background(dot.AnimateColor("current", on, ui.Animation{
+						Duration: 120 * animationUnit,
+						Ease:     ui.EaseOut,
+					}))
 					ui.Text(c, h.Text).FontSize(typeCallout).
 						FontWeight(weightFor(active)).LineHeight(1.4).
 						TextColor(ink).MaxLines(2).Grow(1)

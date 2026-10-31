@@ -64,7 +64,7 @@ func TestShots(t *testing.T) {
 		}},
 		{name: "find-light", width: 1100, height: 760, setup: func(r *Reader) {
 			r.OpenIn(sample)
-			r.finding = true
+			r.setFinding(true)
 			r.query = "measure"
 		}},
 		{name: "zen-light", width: 1100, height: 760, setup: func(r *Reader) {

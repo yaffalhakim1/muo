@@ -15,9 +15,10 @@ import (
 // are easy to break silently — a panel that stops folding, a progress figure that
 // stops agreeing with the scroll, a Zen mode that leaves something on screen.
 
-// zen hides both panels and the pill. The header stays: Zen is about the page's
-// room, not about the window's chrome, and the command that leaves it has to
-// still be there.
+// zen hides both panels, the pill, the header and the footer. The page keeps
+// its place: the reading column's inset never changes, so the chrome slides
+// away and the text stays to the line. The way out is Escape, the same key
+// that leaves every other mode in the window.
 func TestZenFoldsThePanelsAndThePill(t *testing.T) {
 	r, tt := openWithDocs(t, "one.md")
 	if _, ok := tt.Find("Open a File"); !ok {
@@ -45,9 +46,10 @@ func TestZenFoldsThePanelsAndThePill(t *testing.T) {
 	if _, ok := tt.Find("Reading status"); ok {
 		t.Error("the status pill is still on screen in Zen")
 	}
-	// The header stays, and with it the way out of the mode.
-	if _, ok := tt.Find("Zen Mode"); !ok {
-		t.Error("the Zen command went with the panels, so there is no way out")
+	// The header goes with the panels: a reading mode that leaves a bar of
+	// chrome over the page is not a reading mode. Escape is the way out.
+	if _, ok := tt.Find("Zen Mode"); ok {
+		t.Error("the header stayed in Zen; a reading mode leaves only the page")
 	}
 	if !tt.HasText("one") {
 		t.Error("the page went with the panels")

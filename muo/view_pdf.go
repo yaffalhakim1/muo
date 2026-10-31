@@ -82,9 +82,15 @@ func (r *Reader) pageNav(c *ui.Context, fg, muted rgbColor) {
 		if prev.Clicked() && r.viewing > 0 {
 			r.goToPage(r.viewing - 1)
 		}
+		// The page counter rolls as the counter does: the digits that stay
+		// stay, and the changed ones arrive from the direction the reader is
+		// travelling.
+		down := r.viewing < r.lastViewing
+		r.lastViewing = r.viewing
 		ui.Textf(c, "%d of %d", r.viewing+1, n).
 			FontSize(typeCallout).FontFeatures("tnum").
-			TextColor(uiRGB(muted)).Padding(0, t.Space(1))
+			TextColor(uiRGB(muted)).Padding(0, t.Space(1)).
+			ContentTransition(ui.ContentTransition{Numeric: true, Down: down})
 		next := iconButton(c, iconRight, "Next Page", 28, 26)
 		if r.viewing >= n-1 {
 			next.Disabled(true)

@@ -26,11 +26,18 @@ const welcomeMeasure = 460
 func (r *Reader) welcome(c *ui.Context, pal pagePalette) {
 	t := c.Theme()
 	root := ui.Column(c).Fill().Center().Padding(pageMargin)
+	// The page says it will take the file by lighting under the drag itself,
+	// and it goes back down as the drag leaves: a face that fades in over
+	// 140 ms reads as the invitation rather than as a highlight flickering
+	// with every crossing of the window's edge.
+	dragFace := ui.Transparent
 	if root.FileDragOver() {
-		// The page itself says it will take the file, rather than a dashed
-		// target appearing somewhere inside it.
-		root.Background(t.SurfaceHover.Alpha(0.5))
+		dragFace = t.SurfaceHover.Alpha(0.5)
 	}
+	root.Background(root.AnimateColor("drag", dragFace, ui.Animation{
+		Duration: 140 * animationUnit,
+		Ease:     ui.EaseOut,
+	}))
 	root.Children(func() {
 		ui.Column(c).Width(welcomeMeasure).MaxWidthPercent(100).
 			AlignItems(ui.Center).Children(func() {
@@ -133,9 +140,14 @@ func (r *Reader) welcomeRecent(c *ui.Context, pal pagePalette) {
 			row := ui.ButtonBase(c).FillWidth().Radius(6).Justify(ui.Start).
 				Padding(t.Space(2), t.Space(1.5)).
 				Label(filepath.Base(path)).Tooltip(path)
+			face := ui.Transparent
 			if row.Hovered() {
-				row.Background(t.SurfaceHover.Alpha(0.7))
+				face = t.SurfaceHover.Alpha(0.7)
 			}
+			row.Background(row.AnimateColor("bg", face, ui.Animation{
+				Duration: 120 * animationUnit,
+				Ease:     ui.EaseOut,
+			}))
 			row.Children(func() {
 				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(2)).Children(func() {
 					ui.Icon(c, iconDocument).Size(15, 15).TextColor(t.TextMuted)

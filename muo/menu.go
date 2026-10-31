@@ -49,7 +49,7 @@ func (r *Reader) InstallMenu() {
 			{Role: mygo.RoleSelectAll},
 			{Type: mygo.MenuItemSeparator},
 			{Label: "Find…", Accelerator: "CmdOrCtrl+F", Click: func(*mygo.MenuItem, *mygo.Window) {
-				r.finding = true
+				r.setFinding(true)
 			}},
 		},
 	}

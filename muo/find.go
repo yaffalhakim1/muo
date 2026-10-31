@@ -32,6 +32,29 @@ type anchor struct {
 	handle     ui.Handle
 }
 
+// setFinding opens or closes Find, compensating the scroll so the page does
+// not jump.
+//
+// The reading column makes room for the bar by its inset, so opening Find
+// would otherwise re-seat every line of the page by the bar's height: the
+// reader's eye loses the line it was on, which is exactly what Find must not
+// do. Taking the same distance off the scroll offset on the way in — and
+// giving it back on the way out — keeps the text under the reader's eyes
+// where it was. The inset itself is not animated: animating it would re-wrap
+// the whole page once a frame for the length of the slide, which is the
+// stutter the panels were designed out of.
+func (r *Reader) setFinding(on bool) {
+	if r.finding == on {
+		return
+	}
+	r.finding = on
+	if on {
+		r.contentScroll.Y = max(0, r.contentScroll.Y-findBarHeight)
+	} else {
+		r.contentScroll.Y += findBarHeight
+	}
+}
+
 // findMatches returns the source offsets of every occurrence of query, in
 // order, ignoring case. An empty query matches nothing.
 func findMatches(src, query string) []int {
