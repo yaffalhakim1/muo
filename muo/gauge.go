@@ -88,7 +88,7 @@ func typeReadout(c *ui.Context, typ Typography) {
 			TextColor(comfortColor(t, typ.Comfort)).SingleLine()
 		ui.Text(c, "·").FontSize(typeSubhead).
 			TextColor(t.TextMuted.Alpha(0.55)).SingleLine()
-		ui.Text(c, fmt.Sprintf("%.0fch", typ.ChPerLine)).
+		ui.Text(c, fmt.Sprintf("%.0f chars", typ.ChPerLine)).
 			FontSize(typeSubhead).FontFeatures("tnum").
 			TextColor(t.TextMuted).SingleLine()
 	})

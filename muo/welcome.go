@@ -43,7 +43,7 @@ func (r *Reader) welcome(c *ui.Context, pal pagePalette) {
 			// The tagline is the design's own sentence, in italic: it is a
 			// claim about the app rather than a label, and the italic is what
 			// separates a claim from an instruction.
-			ui.Text(c, "A page sized to the screen you are on, and to how far you sit from it.").
+			ui.Text(c, "Muo sets the type from your screen and your distance, and holds the line at 72 characters.").
 				Font(pageFamily()).FontSize(19).Italic().LineHeight(1.55).
 				TextColor(pal.mutedColor()).MaxWidth(welcomeMeasure - 60).
 				TextAlign(ui.Center).Margin(0, 0, t.Space(6), 0)
@@ -90,7 +90,7 @@ func (r *Reader) openCommand(c *ui.Context) {
 			r.Open()
 		}
 
-		ui.Text(c, "or drop any Markdown file anywhere in this window").
+		ui.Text(c, "or drop a Markdown or PDF file anywhere in this window").
 			FontSize(typeCallout).TextColor(t.TextMuted).TextAlign(ui.Center)
 	})
 }

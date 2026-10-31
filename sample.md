@@ -1,80 +1,72 @@
-# The shape of a page
+# The lighthouse at Lindesnes
 
-A reader is a machine for one job: getting words from a screen into a head with
-as little friction as possible. Everything else — the fonts, the colors, the
-window chrome — exists to keep that one job from being interrupted.
+My grandmother kept a postcard of the Lindesnes lighthouse pinned above her
+kitchen telephone: a white tower on a black rock at the very bottom of Norway,
+where two seas meet and the weather arrives from both at once. She had never
+been there. The postcard came with a letter from a cousin who had, and the
+letter said only that the keeper had made them coffee and that the fog came in
+so fast the coffee went cold before the view did.
 
-## The measure comes first
+## What a light actually does
 
-The single largest effect on reading comfort is how many characters sit on a
-line. Too few and the eye finishes before it has parsed; too many and the
-return sweep to the next line loses its place, so the reader re-reads the same
-line without noticing. The band that works is about 45 to 75 characters, and
-dense technical prose does well at the top of it.
+A lighthouse does not warn ships away from the shore. That is the common
+mistake, and it gets the whole institution backwards. A light tells a navigator
+where they are: count the flashes, time the interval, measure the colour, and
+the pattern matches exactly one light in the catalogue, and so places you on
+the sea to within a mile or two. The characteristic of Lindesnes is written in
+the light list as *Fl(2) 20s* — two flashes, silence, two flashes again, then
+twenty seconds from the start of one pattern to the start of the next.
 
-That is why this column is capped in characters and not in pixels. A pixel cap
-looks stable, but it silently changes the character count whenever the type
-size changes — so it is right on one screen and wrong on the other.
+That is the whole grammar. From it, a keeper's whole craft followed:
 
-## Size is an angle, not a number
+| Signal | Meaning | Why it works |
+| ------ | ------- | ------------ |
+| Fl(2) 20s | Identity | No other light repeats the pattern |
+| Red sector | Danger | Colour read at a glance, without counting |
+| Fog signal | Backup | When the light itself is swallowed |
 
-A point size means nothing on its own. What the eye experiences is the angle a
-letter subtends, and that depends on how far away the screen is and how many
-pixels it packs into an inch.
+The red sector is the part sailors remember. Around the shoal east of the
+tower the beam is filtered red, so a navigator who sees red knows not only
+where the light is but what lies between them and it — without counting, in
+the one second they have to look up from the compass.
 
-    angle = 2 · atan( (capHeight / ppi / 2) / distance )
+## Keeping it lit
 
-Set the angle, and the point size follows from the hardware. That is the whole
-trick behind switching between a large monitor and a laptop without the text
-feeling suddenly wrong.
+The keeper's log from 1946 records a November of small failures. The wick had
+to be trimmed every four hours; the clockwork that turned the lens ran down
+like any clock; and in the worst weather the lantern glass iced on the outside
+from the spray and on the inside from the breath of the lamp itself. The
+machine was simple and the work was endless, which is the bargain every
+reliable thing makes.
 
-> A 27-inch display at 65 cm and a 16-inch laptop at 42 cm need different point
-> sizes for the same apparent comfort. Neither of them is "16 px".
-
-## Two colors, not maximum contrast
-
-Pure black on pure white is the maximum contrast a screen can produce, and it
-is not the most comfortable. At that ratio the edges of letters bloom — a
-halation effect that is especially strong for readers with astigmatism.
-
-| Surface | Background | Ink       | Ratio |
-| ------- | ---------- | --------- | ----- |
-| Light   | `#faf8f5`  | `#1f1d1b` | 13:1  |
-| Dark    | `#1a1a1c`  | `#cdc8c2` | 9:1   |
-
-Both sit in the band that is easy to look at for an hour without being washed
-out. Dark mode is fine; dark mode at 21:1 is a handicap.
-
-## Leading
-
-Line height has a sweet spot too. Below about 1.3 the ascenders and descenders
-crowd each other. Above about 1.8 each line stops reading as part of a
-paragraph and starts reading as its own small object. Between them — closer to
-1.5 on short lines and 1.65 on long ones — the paragraph keeps its shape.
+> Automation reached Lindesnes in 1987. The last keeper left the light working,
+> swept the stairs, and wrote in the log that the lamp "would not miss him."
+> It has not missed a night since.
 
 ```go
-// Model turns a display's calibration into a reader's type size.
-func Model(d Display, viewport float64, ppi float64) Typography {
-	size := comfortSize(ppi, d.Distance)
-	const charsPerLine = 72.0
-	if size > 40 {
-		log.Fatal("an unreasonable distance")
-	}
-	return Typography{
-		FontPx:    size,
-		Line:      leading(size),
-		ColumnW:   size * charsPerLine,
-		ChPerLine: charsPerLine,
+// Schedule returns the light's characteristic: two flashes in each
+// twenty-second period, as the light list prints it.
+func Schedule() []Phase {
+	return []Phase{
+		{On: true, For: 2 * time.Second},
+		{On: false, For: 2 * time.Second},
+		{On: true, For: 2 * time.Second},
+		{On: false, For: 14 * time.Second},
 	}
 }
 ```
 
-- [ ] Read the measure section again
-- [ ] Try the settings surface
-- [x] Open a document
+## Why the postcard stayed
 
-## What is left out
+The cousin's letter is long gone, and the kitchen telephone with it. What
+stayed is the idea the postcard carries: that somewhere at the edge of the map
+a small machine does one thing, every night, without an audience. Most of what
+we build wants to be looked at. The light only wants to be seen by whoever
+needs it, and it does not care whether anyone is watching it work.
 
-No theme gallery. No plugin system. No syncing. A reader that does one thing
-has room to do it carefully, and every feature that does not serve the reading
-column is a place where the column can get worse.
+---
+
+*This document is also the reader's sample file. It exercises the blocks a
+reader meets — headings, a table, code, a quotation — so the type can be judged
+on all of them. The column is held at 72 characters, and the type size follows
+your display and how far you sit from it; both are set in Reading Settings.*

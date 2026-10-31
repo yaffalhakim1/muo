@@ -1,6 +1,8 @@
 package muo
 
 import (
+	"path/filepath"
+
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,30 +30,22 @@ func (r *Reader) footer(c *ui.Context) {
 	row.Background(t.Surface)
 
 	row.Children(func() {
-		// Left: the engine's own state. It is a dot and a sentence, because the
-		// one thing a reader wants from a status strip is "is anything wrong",
-		// and a green dot answers that before the sentence does.
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Shrink(0).Children(func() {
-			ui.Box(c).Size(6, 6).Radius(3).Shrink(0).
-				Background(t.Success.Alpha(0.7))
-			ui.Text(c, "Typography engine ready").Font("monospace").
-				FontSize(typeFootnote).TextColor(t.TextMuted).SingleLine()
-		})
+		// Left: where the open file lives. This is the footer's one fact about
+		// the window rather than the document, and it moved here from the
+		// workspace panel's footer, which said it twice — once in a panel and
+		// once in a status strip is once too often. The engine's own state
+		// used to sit here ("Typography engine ready"): a status line that
+		// always says everything is fine is a sentence the window says to
+		// itself, not to the reader.
+		if r.doc != nil {
+			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Shrink(0).Children(func() {
+				ui.Text(c, shortenPath(filepath.Dir(r.doc.Path))+" · utf-8").
+					Font("monospace").FontSize(typeFootnote).
+					TextColor(t.TextMuted).SingleLine()
+			})
+		}
 
 		ui.Spacer(c)
-
-		// Centre: three dots, the editorial mark that says the window is a page.
-		// It is drawn only on the empty page, where there is no page footer of its
-		// own to close; a document draws its own end mark instead.
-		if r.doc == nil {
-			ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Shrink(0).
-				Label("Muo").Children(func() {
-				for i := 0; i < 3; i++ {
-					ui.Box(c).Size(4, 4).Radius(2).Background(t.TextMuted.Alpha(0.35))
-				}
-			})
-			ui.Spacer(c)
-		}
 
 		// Right: the shortcut on the empty page; nothing on a document, because
 		// the pill at the foot of the page already carries the reader's progress

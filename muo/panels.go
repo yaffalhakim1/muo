@@ -72,7 +72,7 @@ func (r *Reader) workspaceBody(c *ui.Context, t *ui.Theme) {
 	pane.BorderWidth(0, 1, 0, 0).BorderColor(t.Border.Alpha(0.8))
 
 	pane.Children(func() {
-		r.panelTitle(c, "Workspace", "Hide Workspace Panel", r.toggleLibrary)
+		r.panelTitle(c, "Files", "Hide Files Panel", r.toggleLibrary)
 
 		ui.Column(c).Gap(t.Space(4)).Children(func() {
 			r.openFileCommand(c)
@@ -87,7 +87,6 @@ func (r *Reader) workspaceBody(c *ui.Context, t *ui.Theme) {
 		})
 
 		ui.Spacer(c)
-		r.workspaceFooter(c)
 	})
 }
 
@@ -247,29 +246,6 @@ func (r *Reader) recentFilesList(c *ui.Context) {
 			}
 		}
 	})
-}
-
-// workspaceFooter says where the open file lives, and in what encoding it was
-// read: the two facts a reader checks when a document looks wrong.
-func (r *Reader) workspaceFooter(c *ui.Context) {
-	t := c.Theme()
-	dir := ""
-	if r.doc != nil {
-		dir = filepath.Dir(r.doc.Path)
-	}
-	ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(1)).
-		Padding(t.Space(2), 0, 0, 0).
-		BorderWidth(1, 0, 0, 0).BorderColor(t.Border.Alpha(0.7)).
-		Children(func() {
-			ui.Text(c, shortenPath(dir)).Font("monospace").FontSize(typeFootnote).
-				TextColor(t.TextMuted).SingleLine().Grow(1)
-			// The encoding is only worth saying when there is a file to say it
-			// about; a lone "utf-8" over an empty panel is a fact about nothing.
-			if r.doc != nil {
-				ui.Text(c, "utf-8").Font("monospace").FontSize(typeFootnote).
-					TextColor(t.TextMuted).SingleLine()
-			}
-		})
 }
 
 // shortenPath puts a path in the home directory back to the ~ the shell shows,

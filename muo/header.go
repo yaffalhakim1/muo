@@ -88,12 +88,12 @@ func headerInsets(bar ui.TitleBar) (left, right float32) {
 }
 
 // emptyHeaderLeading is the header before a document is open: the toggle, and
-// the wordmark in the page's own italic.
+// nothing else.
 //
-// The wordmark stands in for the file name, in the place the name will be. That
-// is the design's own move, and it is the right one: the empty window is the
-// app's frontispiece, and it should carry the app's name rather than a blank
-// where a document's would go.
+// The wordmark used to stand in for the file name here, but the welcome page's
+// own 52-point wordmark is the one brand mark the window needs: two of them on
+// screen at once is a logo that does not trust itself. An empty header row
+// carrying only its command is quieter and says the same thing.
 func (r *Reader) emptyHeaderLeading(c *ui.Context, left bool) {
 	t := c.Theme()
 	ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Shrink(0).Children(func() {
@@ -104,8 +104,6 @@ func (r *Reader) emptyHeaderLeading(c *ui.Context, left bool) {
 		if b := headerButton(c, iconSidebar, label, left); b.Clicked() {
 			r.toggleLibrary(c)
 		}
-		ui.Text(c, "Muo").Font(pageFamily()).Italic().FontSize(15).
-			LetterSpacing(0.2).TextColor(t.Text).SingleLine()
 	})
 }
 
@@ -156,22 +154,24 @@ func (r *Reader) headerLeading(c *ui.Context, left, right bool) {
 // pointer; and it is hidden below the width where three numbers stop fitting
 // beside two sets of commands.
 func (r *Reader) headerMeta(c *ui.Context) {
+	if r.doc == nil {
+		return
+	}
 	t := c.Theme()
 	ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Shrink(0).
 		Label("Reading metadata").
 		Description(fmt.Sprintf(
-			"%.0f characters per line, an apparent character height of %.2f degrees.",
-			r.typ.ChPerLine, r.typ.Angle)).
+			"%.0f characters per line.",
+			r.typ.ChPerLine)).
 		Children(func() {
-			// The measure is the promise, and the angle is the evidence for it.
-			// A read-time used to sit third here, counted from the source's
+			// The measure is the promise, and the one number worth saying: a
+			// read-time used to sit here, counted from the source's
 			// whitespace — which counts code, table cells and link targets as
 			// prose, so on a document with 70 code blocks it reported a number
-			// with no meaning. Two facts about the type are a claim; three,
-			// where the third is wrong, is a header nobody reads.
-			metaText(c, fmt.Sprintf("%.0fch", r.typ.ChPerLine))
-			metaDot(c)
-			metaText(c, fmt.Sprintf("%.2f° angle", r.typ.Angle))
+			// with no meaning. The apparent angle lives in Settings, where the
+			// gauge explains it; repeating it here was the same fact twice,
+			// once in a unit nobody reads.
+			metaText(c, fmt.Sprintf("%.0f chars", r.typ.ChPerLine))
 		})
 }
 
@@ -179,12 +179,6 @@ func metaText(c *ui.Context, s string) {
 	t := c.Theme()
 	ui.Text(c, s).Font("monospace").FontSize(typeSubhead).
 		FontFeatures("tnum").TextColor(t.TextMuted).SingleLine()
-}
-
-func metaDot(c *ui.Context) {
-	t := c.Theme()
-	ui.Text(c, "·").FontSize(typeSubhead).
-		TextColor(t.Border).SingleLine()
 }
 
 // headerCommands is the right-hand set: search, the outline toggle, the reading

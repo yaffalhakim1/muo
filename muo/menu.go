@@ -58,9 +58,10 @@ func (r *Reader) InstallMenu() {
 	// for a command they cannot find (the-menu-bar.md › View menu). Each is one
 	// item whose label says what it will do, so the menu is rebuilt when a pane
 	// changes — the alternative, two items sharing one shortcut, is a shortcut
-	// that only works in one direction.
+	// that only works in one direction. The left pane is named what the header's
+	// own toggle names it, "Files": one noun for one pane, wherever it is named.
 	libraryItem := &mygo.MenuItem{
-		Label:       "Show Library",
+		Label:       "Show Files",
 		Accelerator: "CmdOrCtrl+Ctrl+L",
 		Click: func(*mygo.MenuItem, *mygo.Window) {
 			r.showLibrary = true
@@ -69,7 +70,7 @@ func (r *Reader) InstallMenu() {
 		},
 	}
 	if r.showLibrary {
-		libraryItem.Label = "Hide Library"
+		libraryItem.Label = "Hide Files"
 		libraryItem.Click = func(*mygo.MenuItem, *mygo.Window) {
 			r.showLibrary = false
 			r.narrowLibrary = false

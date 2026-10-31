@@ -148,9 +148,10 @@ func (r *Reader) pill(c *ui.Context) {
 }
 
 // measureLabel writes the measure the way the pill says it: the character count
-// the column actually holds, which is the number the reader is promised.
+// the column actually holds, which is the number the reader is promised — in
+// words the header also uses, not in a unit the reader has to decode.
 func measureLabel(typ Typography) string {
-	return strconv.Itoa(int(math.Round(float64(typ.ChPerLine)))) + "ch"
+	return strconv.Itoa(int(math.Round(float64(typ.ChPerLine)))) + " chars"
 }
 
 // percentLabel rounds the progress to the percent, and says 100 only when the

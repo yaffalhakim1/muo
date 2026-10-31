@@ -116,8 +116,10 @@ func (r *Reader) settingsForm(c *ui.Context) {
 	default:
 		size = float64(r.typ.PreferredSize)
 	}
-	label := d.Label
-	// The control writes into a stable value, so the choice survives the next
+	// The label a display would carry is not surfaced: nothing reads it, so
+	// the field that edited it is gone rather than a control that does
+	// nothing. The control writes into a stable value, so the choice survives
+	// the next
 	// frame: a pointer into a slice rebuilt each frame is a different variable
 	// every time and the choice is lost.
 	mode := int(appearanceMode.Load())
@@ -131,7 +133,7 @@ func (r *Reader) settingsForm(c *ui.Context) {
 						FontFeatures("tnum").TextColor(t.TextMuted).
 						Width(54).TextAlign(ui.End)
 				})
-			}).Description("From your eyes to the screen. The type size is solved from it.")
+			}).Description("Your distance from the screen. Muo sets the type size from it.")
 
 			ui.Field(c, "Type size", func() {
 				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
@@ -140,11 +142,11 @@ func (r *Reader) settingsForm(c *ui.Context) {
 						FontFeatures("tnum").TextColor(t.TextMuted).
 						Width(54).TextAlign(ui.End)
 				})
-			}).Description(fmt.Sprintf("The model asks for %.1f pt on this screen.", r.typ.PreferredSize))
+			}).Description(fmt.Sprintf("Muo would choose %.1f pt for this screen.", r.typ.PreferredSize))
 
 			if d.FontPx > 0 {
 				ui.Field(c, "", func() {
-					if ui.Button(c, "Follow the Model Again").Clicked() {
+					if ui.Button(c, "Let Muo choose the size again").Clicked() {
 						d.FontPx = 0
 						r.manual = 0
 					}
@@ -157,12 +159,10 @@ func (r *Reader) settingsForm(c *ui.Context) {
 				ui.Segmented(c, &mode, appearanceNames...).Label("Appearance")
 			}).Description("Follows the desktop unless you choose otherwise.")
 		})
-
-		settingsCard(c, "This Screen", func() {
-			ui.Field(c, "Name", func() {
-				ui.TextInput(c, &label)
-			}).Description("Each monitor keeps its own distance and size.")
-		})
+		// There is no "This Screen" card: its Name field's only effect was on
+		// its own text, and a settings surface that asks for input it does not
+		// use is a form, not a control. The label is kept internally for a
+		// display the reader never has to name.
 	})
 
 	// The values are written after the form is built, so a change this frame
@@ -175,9 +175,6 @@ func (r *Reader) settingsForm(c *ui.Context) {
 	if float32(size) != d.FontPx && size != float64(r.typ.PreferredSize) {
 		r.manual = float32(size)
 		d.FontPx = float32(size)
-	}
-	if label != d.Label {
-		d.Label = label
 	}
 	if mode != int(appearanceMode.Load()) {
 		setAppearance(AppearanceMode(mode))

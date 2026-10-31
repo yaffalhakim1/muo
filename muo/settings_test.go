@@ -24,8 +24,10 @@ func TestSettingsLayoutUsesItsOwnWidth(t *testing.T) {
 		t.Fatal("the settings pane shows no specimen")
 	}
 	// Every setting the pane offers is named, and each name is a word the
-	// reader would use for it.
-	for _, want := range []string{"Distance", "Type size", "Mode", "Name"} {
+	// reader would use for it. There is no "Name" field: the This Screen card
+	// it belonged to edited a label nothing on screen reads, so it was a
+	// control that did nothing, and it is gone.
+	for _, want := range []string{"Distance", "Type size", "Mode"} {
 		if !tt.HasText(want) {
 			t.Errorf("the settings pane has no %q setting", want)
 		}
