@@ -131,11 +131,20 @@ func (r *Reader) headerLeading(c *ui.Context, left, right bool) {
 			Font("monospace").FontSize(typeCallout).FontWeight(500).
 			TextColor(t.Text).SingleLine().MaxWidth(220)
 		// A dot rather than a word: it reports the file's state at a glance and
-		// takes no room from the name. It is read-only, and the tooltip says so
+		// takes no room from the name. It is green while the window shows the
+		// file on disk, and amber once Format has rewritten a block in this
+		// window — the file itself is never written, and the mark says so
 		// rather than claiming a save that never happens.
-		ui.Box(c).Size(6, 6).Radius(3).Shrink(0).
-			Background(t.Success.Alpha(0.7)).
-			Label("Read from disk").Tooltip("Read from disk")
+		if r.doc.edited {
+			ui.Box(c).Size(6, 6).Radius(3).Shrink(0).
+				Background(t.Warning.Alpha(0.85)).
+				Label("Changed in this window").
+				Tooltip("Changed in this window; the file on disk is unchanged")
+		} else {
+			ui.Box(c).Size(6, 6).Radius(3).Shrink(0).
+				Background(t.Success.Alpha(0.7)).
+				Label("Read from disk").Tooltip("Read from disk")
+		}
 	})
 }
 

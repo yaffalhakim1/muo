@@ -35,6 +35,14 @@ func (r *Reader) InstallMenu() {
 			{Role: mygo.RoleUndo},
 			{Role: mygo.RoleRedo},
 			{Type: mygo.MenuItemSeparator},
+			// Undo Format is the app's own edit: Format rewrites the window's
+			// copy of the source, and this takes it back one step. It is here
+			// and not a system Undo role because the reader's text fields are
+			// not what changed — the document is.
+			{Label: "Undo Format", Accelerator: "CmdOrCtrl+Z", Click: func(*mygo.MenuItem, *mygo.Window) {
+				r.undoFormat()
+			}},
+			{Type: mygo.MenuItemSeparator},
 			{Role: mygo.RoleCut},
 			{Role: mygo.RoleCopy},
 			{Role: mygo.RolePaste},

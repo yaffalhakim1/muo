@@ -55,15 +55,10 @@ func (r *Reader) pdfContent(c *ui.Context, pal pagePalette, top float32) {
 		ui.Row(c).FillWidth().Children(func() {
 			ui.Spacer(c)
 			ui.Column(c).Width(target).Shrink(0).Padding(0, 0, 0, 0).Gap(c.Theme().Space(3)).Children(func() {
-				if r.raster != nil && r.raster.page == r.viewing && r.raster.bitmap != nil {
-					ui.Box(c).FillWidth().Radius(2).
-						Shadow(0, 2, 18, 0, ui.RGBA(0, 0, 0, 0.16)).Children(func() {
-						ui.Image(c, r.raster.bitmap).FillWidth()
-					})
-				} else {
-					ui.Box(c).FillWidth().Height(target * 1.414).
-						Background(ui.RGBA(0, 0, 0, 0.05)).Radius(2)
-				}
+				// pageView draws the page itself: the pixels when they have
+				// arrived, a quiet indeterminate mark while they render, and
+				// the reason with a way back when they never can.
+				r.pageView(c, target, pal)
 				r.pageNav(c, pal.ink, pal.muted)
 			})
 			ui.Spacer(c)

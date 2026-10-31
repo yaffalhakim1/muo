@@ -165,6 +165,11 @@ func (r *Reader) frameView(c *ui.Context) {
 	// The header floats over the page, so it is built after it.
 	r.headerOverlay(c, bar, left, right)
 
+	// The shortcuts sheet is over everything, because it answers for all of it.
+	if r.shortcutsOpen {
+		ui.Overlay(c, func() { r.shortcutsOverlay(c) })
+	}
+
 	// The footer is the window's, not the page's.
 	r.footer(c)
 
@@ -312,10 +317,10 @@ func (r *Reader) shortcuts(c *ui.Context) {
 		r.finding = !r.finding
 	case c.Shortcut(cmd, ui.KeyComma):
 		r.settings = !r.settings
+	case c.Shortcut(cmd, ui.KeyZ):
+		r.undoFormat()
 	case c.Shortcut(cmd, ui.KeyB):
-		r.showLibrary = !r.libraryShown(c)
-		r.narrowLibrary = !r.libraryShown(c)
-		r.refreshMenu()
+		r.toggleLibrary(c)
 	case c.Shortcut(cmd, ui.KeyEqual):
 		r.stepType(1.05)
 	case c.Shortcut(cmd, ui.KeyMinus):
@@ -334,6 +339,17 @@ func (r *Reader) shortcuts(c *ui.Context) {
 	}
 	if r.settings && c.Shortcut(0, ui.KeyEscape) {
 		r.settings = false
+	}
+	// The footer says "Press ? for shortcuts", so ? opens them. It is the
+	// shifted character of the slash key on the keyboards the shortcut names
+	// are written for, and there is no Key constant for it, so the key is
+	// asked for by position: the slash key with Shift, whatever the layout
+	// types on it.
+	if c.Shortcut(ui.Shift, ui.KeySlash) {
+		r.shortcutsOpen = !r.shortcutsOpen
+	}
+	if r.shortcutsOpen && c.Shortcut(0, ui.KeyEscape) {
+		r.shortcutsOpen = false
 	}
 }
 

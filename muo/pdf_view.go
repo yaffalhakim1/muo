@@ -1,7 +1,6 @@
 package muo
 
 import (
-	"fmt"
 	"image"
 
 	"github.com/egoist/mygo/ui"
@@ -93,28 +92,64 @@ func (r *Reader) beginPage(c *ui.Context, target float32) {
 	}()
 }
 
-// pageView draws the page's pixels, a placeholder while they arrive, or the
-// reason they could not be drawn.
-func (r *Reader) pageView(c *ui.Context, target float32) ui.Element {
+// pageView draws the page's pixels, a quiet indeterminate mark while they
+// arrive, or the reason they could not be drawn with a way back.
+//
+// The placeholder is grey paper with a spinner, not a skeleton of the page:
+// a fake page that then becomes the real one is a promise about the layout
+// the raster cannot keep, and the spinner makes no promise at all.
+func (r *Reader) pageView(c *ui.Context, target float32, pal pagePalette) {
+	t := c.Theme()
 	p := r.raster
 	if p == nil || p.page != r.viewing {
-		return ui.Box(c).Width(target).Height(target * 1.414)
+		r.pagePlaceholder(c, target)
+		return
 	}
 	switch {
 	case p.err != "":
-		return ui.Box(c).Width(target).Height(target * 1.414).
-			Background(c.Theme().SurfaceHover).
-			Children(func() {
-				ui.Text(c, fmt.Sprint("Page ", p.page+1, " could not be drawn: ", p.err)).
-					TextColor(c.Theme().Danger).Padding(16)
-			})
-	case p.bitmap != nil:
-		return ui.Box(c).Width(target).Children(func() {
-			ui.Image(c, p.bitmap).FillWidth()
+		ui.Column(c).FillWidth().Height(target*1.414).
+			Background(t.SurfaceHover).Radius(2).
+			AlignItems(ui.Center).Justify(ui.Center).Gap(t.Space(3)).
+			Padding(t.Space(6)).Children(func() {
+			ui.Text(c, "This page could not be drawn: "+p.err).
+				TextColor(t.Danger).MaxWidth(420).
+				TextAlign(ui.Center).LineHeight(1.5)
+			if ui.Button(c, "Try Again").Clicked() {
+				r.goToPage(r.viewing)
+			}
 		})
+	case p.bitmap != nil:
+		ui.Box(c).FillWidth().Radius(2).
+			Shadow(0, 2, 18, 0, ui.RGBA(0, 0, 0, 0.16)).Children(func() {
+			ui.Image(c, p.bitmap).FillWidth().
+				// The page arrives as a whole picture, so its content
+				// transition is one fade: the old page gives way to the new
+				// rather than the two sitting side by side. Numeric is off,
+				// and the animation is the window's own brief ease.
+				ContentTransition(ui.ContentTransition{
+					Animation: &ui.Animation{Duration: 180 * animationUnit, Ease: ui.EaseOut},
+				})
+		})
+	default:
+		r.pagePlaceholder(c, target)
 	}
-	return ui.Box(c).Width(target).Height(target * 1.414).
-		Background(c.Theme().SurfaceHover).Radius(2)
+}
+
+// pagePlaceholder is the room the page will take, with the mark that says
+// the window is working on it rather than having lost it.
+func (r *Reader) pagePlaceholder(c *ui.Context, target float32) {
+	t := c.Theme()
+	ui.Box(c).FillWidth().Height(target*1.414).
+		Background(ui.RGBA(0, 0, 0, 0.05)).Radius(2).Children(func() {
+		ui.Row(c).Fill().AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).
+				Label("Rendering page").Children(func() {
+				ui.Spinner(c)
+				ui.Text(c, "Rendering…").FontSize(typeCallout).
+					TextColor(t.TextMuted).SingleLine()
+			})
+		})
+	})
 }
 
 // unusedImage keeps the image import honest while the bitmap path is what the

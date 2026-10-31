@@ -105,6 +105,21 @@ func (r *Reader) formatBlock(c *ui.Context, b *markdown.CodeBlockView) {
 		c.Toast("This block no longer matches the document")
 		return
 	}
+	r.doc.prevSource = r.doc.Source
 	r.doc.Source = strings.Replace(src, raw, formatted, 1)
+	r.doc.edited = true
 	c.Toast("Formatted")
+}
+
+// undoFormat takes the document's source back one edit made in this
+// window: the one Format has made so far. It is an edit of the window's
+// copy, not of the file, so it costs nothing on disk and cannot lose work
+// the reader has not made.
+func (r *Reader) undoFormat() {
+	if r.doc == nil || r.doc.prevSource == "" {
+		return
+	}
+	r.doc.Source = r.doc.prevSource
+	r.doc.prevSource = ""
+	r.doc.edited = false
 }

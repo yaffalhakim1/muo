@@ -120,14 +120,20 @@ func (r *Reader) pill(c *ui.Context) {
 
 			// The two type-size commands. They are the only controls in the
 			// window that change the page while the reader watches, so they sit
-			// where the reader's eye already is when they are reading.
+			// where the reader's eye already is when they are reading. Each
+			// goes quiet at the end of its travel: a control that can be
+			// pressed but does nothing is a control that lies.
 			ui.Row(c).Gap(t.Space(0.5)).AlignItems(ui.Center).Children(func() {
-				if pillButton(c, "A-", "Decrease font size").Clicked() {
+				less := pillButton(c, "A-", "Decrease font size")
+				less.Disabled(r.typ.FontPx <= 11)
+				if less.Clicked() {
 					r.stepType(1 / 1.05)
 				}
 				ui.Text(c, "/").Font("monospace").FontSize(typeFootnote).
 					TextColor(t.Border).SingleLine()
-				if pillButton(c, "A+", "Increase font size").Clicked() {
+				more := pillButton(c, "A+", "Increase font size")
+				more.Disabled(r.typ.FontPx >= 64)
+				if more.Clicked() {
 					r.stepType(1.05)
 				}
 			})

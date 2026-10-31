@@ -96,6 +96,9 @@ type Reader struct {
 	// pane at a width where it would otherwise yield to the page.
 	narrowLibrary bool
 	narrowOutline bool
+	// shortcutsOpen is whether the shortcuts sheet is over the page. The
+	// footer promises it under ?, so ? must open it.
+	shortcutsOpen bool
 	outline       ui.OutlineState[string]
 
 	// Where to put the reader when a document opens, until the heading it

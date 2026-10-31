@@ -83,6 +83,14 @@ type Document struct {
 	Scroll float32 // offset of the reading column, DIPs
 	Err    string
 
+	// edited says the source in this window no longer matches the file on
+	// disk: Format has rewritten a block. The window does not write files,
+	// so the mark is the honest report and Undo is the way back.
+	edited bool
+	// prevSource is the source as it was before the last edit in this
+	// window, for Undo. Empty when there is nothing to undo.
+	prevSource string
+
 	headings []heading // the outline, for a Markdown document
 	heading  int       // the block index last visited, -1 when at the top
 }
