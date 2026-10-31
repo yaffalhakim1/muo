@@ -12,6 +12,7 @@ import (
 func TestChromeUsesOneScale(t *testing.T) {
 	src := "# Heading\n\ntext\n"
 	r := New()
+	r.showLibrary = true
 	r.OpenIn(writeTemp(t, "c.md", []byte(src)))
 	r.SetSidebarWidth(sidebarWidth)
 

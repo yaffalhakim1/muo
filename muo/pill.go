@@ -3,6 +3,7 @@ package muo
 import (
 	"math"
 	"strconv"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -50,7 +51,10 @@ func (r *Reader) readingProgressBar(c *ui.Context) {
 	if f <= 0 || r.doc == nil {
 		return
 	}
-	track := ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(2).
+	// The hairline rides at the header's bottom edge, not the window's top:
+	// over the header itself it would draw across the document's name, and
+	// the edge it belongs to is the one the header's own hairline makes.
+	track := ui.Box(c).Absolute().Top(headerHeight-2).Left(0).Right(0).Height(2).
 		PassThrough().Background(ui.Transparent)
 	track.Children(func() {
 		ui.Box(c).WidthPercent(float32(f) * 100).FillHeight().
@@ -90,6 +94,25 @@ func (r *Reader) pill(c *ui.Context) {
 	// shader, it is a shape with corners it cannot place, and the frost shows its
 	// seams.
 	const pillHeight = 28
+	// While the page is scrolling the pill steps out of the way — it fades and
+	// drops a little, so the eye is not asked to read a number and a page at
+	// once — and comes back once the scroll has been quiet for a moment. The
+	// clock starts when the scroll stops; After asks for the frame that wake
+	// makes real, so the return does not wait for an unrelated repaint.
+	target := float32(1)
+	if r.contentScroll.Scrolling() {
+		r.idleSince = time.Time{}
+	} else {
+		if r.idleSince.IsZero() {
+			r.idleSince = c.Now()
+			c.After(600 * time.Millisecond)
+		}
+		if c.Now().Sub(r.idleSince) < 600*time.Millisecond {
+			target = 0
+		}
+	}
+	op := bar.AnimateTo("idle", target, ui.Animation{Duration: 220 * animationUnit, Ease: ui.EaseOut})
+	bar.Opacity(op).Transform(ui.Translation(0, 8*(1-op)))
 	bar.Children(func() {
 		body := ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).
 			Shrink(0).Height(pillHeight).

@@ -75,15 +75,29 @@ func (r *Reader) workspaceBody(c *ui.Context, t *ui.Theme) {
 		r.panelTitle(c, "Files", "Hide Files Panel", r.toggleLibrary)
 
 		ui.Column(c).Gap(t.Space(4)).Children(func() {
-			r.openFileCommand(c)
+			if r.doc != nil {
+				// The way in is the welcome's own button and ⌘O while the
+				// page is empty; a second Open command in a panel beside
+				// them is the same command twice in one window.
+				r.openFileCommand(c)
+			}
 			if len(r.documents) > 0 {
 				r.openFilesList(c)
+			} else if r.doc != nil {
+				// No open command and no files: the panel says what will
+				// fill it rather than showing a void.
+				ui.Text(c, "Files you open appear here").FontSize(typeCallout).
+					TextColor(t.TextMuted).Padding(0, t.Space(1))
 			}
 			// The files the app opened lately sit under the open ones, so a reader
 			// who has this window on one file can still reach the others without a
 			// dialog. The empty page carries the same list, with the times; here it
 			// is the shorter form, because the panel is narrow and the page is not.
-			r.recentFilesList(c)
+			// A panel beside an empty page does not carry it at all: the welcome's
+			// list is the one copy there.
+			if r.doc != nil {
+				r.recentFilesList(c)
+			}
 		})
 
 		ui.Spacer(c)

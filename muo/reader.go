@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -65,6 +66,9 @@ type Reader struct {
 	// lastProgress is the reading progress the pill last showed, so its
 	// numeric roll knows which way the number is moving.
 	lastProgress float64
+	// idleSince is when the scroll was last seen quiet, the clock the pill's
+	// return waits on. Zero while the page is scrolling.
+	idleSince time.Time
 	// lastViewing is the PDF page the counter last showed, for the same reason.
 	lastViewing int
 
@@ -172,14 +176,20 @@ type settingsState struct {
 func New() *Reader {
 	// The window comes back as the reader left it: the panes' widths, and which of
 	// them were open. A layout saved before the panes' visibility was kept has no
-	// answer for it, so those default to open.
+	// answer for it, so those default to open — except on the first run, where
+	// there is no layout at all: an empty window opens on the page and its
+	// invitation, not on a panel with nothing in it.
 	layout := loadLayout()
+	firstRun := layoutFresh
 	library, outline := true, true
 	if layout.Library != nil {
 		library = *layout.Library
 	}
 	if layout.Outline != nil {
 		outline = *layout.Outline
+	}
+	if firstRun {
+		library, outline = false, false
 	}
 	return &Reader{
 		displays:       map[string]*Display{},

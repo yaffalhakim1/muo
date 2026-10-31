@@ -71,13 +71,12 @@ const (
 // than a constant so a test can render both without a second build, and so the
 // choice is one line when it is made.
 //
-// The page was set in Newsreader, a serif. Inter is the alternative: the sans
-// that Muo's own design notes name, and the face the app's chrome already
-// implied. A serif gives prose a rhythm to ride; a sans gives it uniformity,
-// which reads as software rather than as a page. Both are defensible, and which
-// one is right is a decision about what the window is, so it is a decision to
-// make by looking.
-var pageFamilyName = familyInter
+// The page is set in Newsreader, a serif. Inter stays bundled as the
+// alternative: a serif gives prose a rhythm to ride, and the choice was made
+// by looking at both — the serif is the page, the sans is software. Both
+// families branch where the difference matters: the heading weights in
+// headingWeightsFor and the reading leading in readingLineHeight.
+var pageFamilyName = familyNewsreader
 
 // pageFamily is the family the page is set in, as Font and the Markdown theme
 // take it.

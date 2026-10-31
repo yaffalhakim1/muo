@@ -156,7 +156,7 @@ func (r *Reader) settingsForm(c *ui.Context) {
 
 		settingsCard(c, "Appearance", func() {
 			ui.Field(c, "Mode", func() {
-				ui.Segmented(c, &mode, appearanceNames...).Label("Appearance")
+				ui.Segmented(c, &mode, appearanceNames...).Label("Appearance").MaxWidth(240)
 			}).Description("Follows the desktop unless you choose otherwise.")
 		})
 		// There is no "This Screen" card: its Name field's only effect was on

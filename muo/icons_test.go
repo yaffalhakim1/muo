@@ -64,6 +64,7 @@ func closeColor(a, b color.RGBA, tolerance int) bool {
 // TestSidebarToggleIconIsCentered checks the icon the app draws inside a fixed-size\r\n// button: the library toggle in the title bar.
 func TestLibraryToggleIconIsCentered(t *testing.T) {
 	r := New()
+	r.showLibrary = true
 	r.OpenIn(writeTemp(t, "s.md", []byte("# T\n\nText.\n")))
 	tt := ui.NewTester(r.FrameView, 1100, 760)
 	tt.Frame()

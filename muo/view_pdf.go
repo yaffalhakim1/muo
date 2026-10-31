@@ -19,8 +19,20 @@ import (
 // top padding clears the title bar, which floats over this pane.
 func (r *Reader) pdfContent(c *ui.Context, pal pagePalette, top float32) {
 	if r.doc.Err != "" {
-		ui.Column(c).Fill().Center().Padding(48).Gap(c.Theme().Space(2)).Children(func() {
-			ui.Text(c, r.doc.Err).TextColor(c.Theme().Danger).MaxWidth(460).TextAlign(ui.Center)
+		t := c.Theme()
+		// The same dead end a document's error would be, so the same two ways
+		// on: open something else, or close this one.
+		ui.Column(c).Fill().Center().Padding(48).Gap(t.Space(4)).Children(func() {
+			ui.Text(c, r.doc.Err).TextColor(t.Danger).MaxWidth(460).
+				TextAlign(ui.Center).LineHeight(1.55)
+			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+				if ui.Button(c, "Open Another File").Clicked() {
+					r.Open()
+				}
+				if ui.Button(c, "Close").Clicked() {
+					r.closeDocument(r.active)
+				}
+			})
 		})
 		return
 	}

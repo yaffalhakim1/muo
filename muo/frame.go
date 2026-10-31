@@ -315,10 +315,26 @@ func (r *Reader) readingColumnView(c *ui.Context, bar ui.TitleBar, top float32) 
 // pageContent is the reading column, inside the scroll area the page padded.
 func (r *Reader) pageContent(c *ui.Context, pal pagePalette) {
 	if r.doc.Err != "" {
+		// An error that stops at the statement of it is a dead end: the reader
+		// is left holding a file that did not open and no way to go on. The
+		// two ways on are the ones the page itself implies — open something
+		// else, or close this one.
+		t := c.Theme()
 		ui.Row(c).FillWidth().Children(func() {
 			ui.Spacer(c)
-			ui.Column(c).Width(r.typ.ColumnW).MaxWidthPercent(100).Children(func() {
-				ui.Text(c, r.doc.Err).TextColor(c.Theme().Danger)
+			ui.Column(c).Width(r.typ.ColumnW).MaxWidthPercent(100).
+				AlignItems(ui.Center).Gap(t.Space(4)).
+				Padding(t.Space(8), 0, 0, 0).Children(func() {
+				ui.Text(c, r.doc.Err).TextColor(t.Danger).
+					TextAlign(ui.Center).LineHeight(1.55)
+				ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+					if ui.Button(c, "Open Another File").Clicked() {
+						r.Open()
+					}
+					if ui.Button(c, "Close").Clicked() {
+						r.closeDocument(r.active)
+					}
+				})
 			})
 			ui.Spacer(c)
 		})

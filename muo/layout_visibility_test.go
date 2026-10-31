@@ -77,14 +77,15 @@ func TestFoldedOutlineStaysFolded(t *testing.T) {
 	}
 }
 
-// The saved layout is the reader's own state, so a test never reads the
-// developer's file: this checks that a fresh test directory starts from the
-// default rather than from whatever window is open on the machine.
+// The first run opens on the page and its invitation: with no documents, no
+// recents and no saved layout, a pane of nothing is not a starting point. The
+// reader's own saved layout, once there is one, still comes back as they left
+// it.
 func TestFreshLayoutStartsOpen(t *testing.T) {
 	useStateDir(t, t.TempDir())
 	r := New()
-	if !r.showLibrary || !r.showOutline {
-		t.Errorf("a fresh layout did not start with both panes open: library=%v outline=%v",
+	if r.showLibrary || r.showOutline {
+		t.Errorf("the first run opened with panes showing: library=%v outline=%v",
 			r.showLibrary, r.showOutline)
 	}
 	var got layoutState

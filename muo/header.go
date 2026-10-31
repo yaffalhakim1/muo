@@ -154,7 +154,15 @@ func (r *Reader) headerLeading(c *ui.Context, left, right bool) {
 // pointer; and it is hidden below the width where three numbers stop fitting
 // beside two sets of commands.
 func (r *Reader) headerMeta(c *ui.Context) {
+	// There is nothing to measure before a document is open, and below the
+	// width where the metadata stops fitting beside the two sets of commands
+	// it yields: a number the header has to wrap around is a number the
+	// header does not need.
 	if r.doc == nil {
+		return
+	}
+	w, _ := c.Size()
+	if w < 900 {
 		return
 	}
 	t := c.Theme()

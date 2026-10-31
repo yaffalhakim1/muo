@@ -34,6 +34,11 @@ func openWithDocs(t *testing.T, names ...string) (*Reader, *ui.Tester) {
 		}
 		r.OpenIn(path)
 	}
+	// These tests are about the panes themselves — folding, yielding, the
+	// lists in them — so they open both, as a reader with a saved layout
+	// would find them, rather than starting from the first run's empty page.
+	r.showLibrary = true
+	r.showOutline = true
 	r.SetSidebarWidth(SidebarWidth)
 	tt := ui.NewTester(r.FrameView, 1440, 860)
 	tt.Frame()
@@ -171,6 +176,7 @@ func TestOutlineStillScrollsToAHeading(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := New()
+	r.showOutline = true
 	r.OpenIn(path)
 	tt := ui.NewTester(r.FrameView, 1440, 500)
 	tt.Frame()
@@ -197,8 +203,10 @@ func TestOutlineYieldsBeforeTheLibrary(t *testing.T) {
 		t.Log("the outline shows at 1440, as it should")
 	}
 
-	// A narrow window: the outline goes, the library stays.
+	// A narrow window, with the panes a reader's saved layout would have open:
+	// the outline goes, the library stays.
 	narrow := New()
+	narrow.showLibrary = true
 	narrow.OpenIn(filepath.Join(t.TempDir(), "x.md"))
 	narrow.SetSidebarWidth(SidebarWidth)
 	if err := os.WriteFile(filepath.Join(t.TempDir(), "y.md"), []byte("# T\n"), 0o644); err != nil {

@@ -75,7 +75,8 @@ func (r *Reader) openCommand(c *ui.Context) {
 		b := ui.Button(c, "").Radius(8).
 			Padding(t.Space(2), t.Space(3)).
 			Background(t.Inverse).BorderWidth(0).
-			Label("Open a File").Tooltip("Open a File")
+			Label("Open a File").Tooltip("Open a File").
+			AutoFocus()
 		if b.Hovered() {
 			b.Background(t.Inverse.Mix(t.Background, 0.18))
 		}

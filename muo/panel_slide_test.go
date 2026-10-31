@@ -22,6 +22,8 @@ import (
 func TestASlideDoesNotReflowThePage(t *testing.T) {
 	useStateDir(t, t.TempDir())
 	r := New()
+	r.showLibrary = true
+	r.showOutline = true
 	r.OpenIn(writeTemp(t, "one.md", []byte("# Title\n\ntext\n\n## Section\n\nmore\n")))
 
 	// A window narrow enough that the column is limited by the room the panels

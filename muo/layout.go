@@ -37,6 +37,9 @@ var (
 	layoutMu     sync.Mutex
 	layoutLoaded bool
 	layoutCache  layoutState
+	// layoutFresh is whether the last load found no layout file: the first
+	// run. It is read by New, which must see it before anything else loads.
+	layoutFresh bool
 )
 
 // layoutDir is where the layout is kept: the state directory when one is set
@@ -56,7 +59,9 @@ func layoutDir() string {
 }
 
 // loadLayout reads the saved layout once. A damaged file loses the layout, not
-// the app.
+// the app. layoutFresh reports whether no layout file was found — the first
+// run, where the window starts from the design's default rather than from a
+// reader's saved choice.
 func loadLayout() layoutState {
 	layoutMu.Lock()
 	defer layoutMu.Unlock()
@@ -66,10 +71,12 @@ func loadLayout() layoutState {
 	layoutLoaded = true
 	dir := layoutDir()
 	if dir == "" {
+		layoutFresh = true
 		return layoutCache
 	}
 	data, err := os.ReadFile(filepath.Join(dir, layoutFile))
 	if err != nil {
+		layoutFresh = true
 		return layoutCache
 	}
 	_ = json.Unmarshal(data, &layoutCache)
@@ -81,7 +88,7 @@ func loadLayout() layoutState {
 // exists to prevent.
 func saveLayout(l layoutState) error {
 	layoutMu.Lock()
-	layoutCache, layoutLoaded = l, true
+	layoutCache, layoutLoaded, layoutFresh = l, true, false
 	layoutMu.Unlock()
 
 	dir := layoutDir()

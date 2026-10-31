@@ -21,7 +21,7 @@ func useStateDir(t *testing.T, dir string) {
 	// real layout.json — how wide they made their panes, which they folded — leaks
 	// into the test and it passes or fails on the developer's own window.
 	layoutMu.Lock()
-	layoutLoaded, layoutCache = false, layoutState{}
+	layoutLoaded, layoutCache, layoutFresh = false, layoutState{}, false
 	layoutMu.Unlock()
 }
 
