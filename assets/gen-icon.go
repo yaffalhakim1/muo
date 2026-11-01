@@ -130,38 +130,63 @@ func draw(n int) *image.RGBA {
 	simplified := n <= 64
 	tiny := n <= 16
 
-	// The two columns of text, centred in the plate and drawn larger than the
-	// SVG's numbers, so the mark fills the plate the way an app icon should: the
-	// artwork reads at 32 pixels, where a small mark turns to mush.
-	const dy = 74.0
-	const k = 1.16 // the mark's scale, about its own centre
-	at := func(v float64) float64 { return (v-460)*k + 460 + dy }
-	w := func(v float64) float64 { return v * k }
-	inkTop, inkBottom := rgb(43, 39, 36), rgb(20, 18, 16)
-
 	// thick widens every stroke at the small sizes, so a 32-pixel icon keeps its
-	// weight instead of fading.
-	thick := 1.0
+	// weight instead of fading, and valley is the width of the M's middle at the
+	// weight being drawn — which is also what sets the mark's top, because the
+	// valley's round cap reaches half a valley above the heading rules.
+	thick, valley := 1.0, 30.0
 	if simplified {
-		thick = 1.9
+		thick, valley = 1.9, 40.0
 	}
 
+	// The mark's own bounds, in the space the numbers below are given in, so it
+	// can be centred in the plate by what it draws rather than by the point it
+	// happens to have been designed around. That point is worth spelling out: the
+	// mark was drawn 60 units above the plate's middle, and the transform that
+	// followed pivoted both axes about one number and added its vertical nudge to
+	// x as well, so the mark landed 10% of the plate too far right and a little
+	// high — margins that are visibly unequal at every size, and the reason the
+	// icon looked shoved into its top-right corner.
+	markX0, markX1 := 256.0, 768.0
+	// The block of text is what the eye centres; the baseline rule under it is a
+	// hairline at a fifth of the ink, so counting it as mass would push the mark
+	// that actually reads up by 5% of the plate. It keeps its own air below.
+	markY0, markY1 := 300-valley/2, 546.0
+	if tiny {
+		// The letter alone: two stems, whose round caps are every edge of it.
+		const stem = 74.0
+		markX0, markX1 = 300-stem/2, 712+stem/2
+		markY0, markY1 = 300-stem/2, 560+stem/2
+	}
+
+	// The mark is drawn larger than the SVG's numbers so it fills the plate the
+	// way an app icon should: the artwork has to read at 32 pixels, where a small
+	// mark turns to mush. It scales about its own centre, which then goes to the
+	// plate's, so one set of numbers centres every weight.
+	const k = 1.16
+	plateCX, plateCY := plateX+plateW/2, plateY+plateW/2
+	markCX, markCY := (markX0+markX1)/2, (markY0+markY1)/2
+	ax := func(v float64) float64 { return (v-markCX)*k + plateCX }
+	ay := func(v float64) float64 { return (v-markCY)*k + plateCY }
+	w := func(v float64) float64 { return v * k }
+
+	inkTop, inkBottom := rgb(43, 39, 36), rgb(20, 18, 16)
 	accentTop, accentBottom := rgb(74, 111, 150), rgb(47, 75, 104)
 
 	if tiny {
 		// The letter alone: two stems and the valley between them, at a weight
 		// that survives eight pixels of stroke.
 		stroke := w(74)
-		line(img, s, at(300), at(300), at(300), at(560), stroke, func(t float64) color.RGBA {
+		line(img, s, ax(300), ay(300), ax(300), ay(560), stroke, func(t float64) color.RGBA {
 			return mix(inkTop, inkBottom, t)
 		})
-		line(img, s, at(712), at(300), at(712), at(560), stroke, func(t float64) color.RGBA {
+		line(img, s, ax(712), ay(300), ax(712), ay(560), stroke, func(t float64) color.RGBA {
 			return mix(inkTop, inkBottom, t)
 		})
-		line(img, s, at(300), at(300), at(506), at(524), stroke, func(t float64) color.RGBA {
+		line(img, s, ax(300), ay(300), ax(506), ay(524), stroke, func(t float64) color.RGBA {
 			return mix(accentTop, accentBottom, t)
 		})
-		line(img, s, at(712), at(300), at(506), at(524), stroke, func(t float64) color.RGBA {
+		line(img, s, ax(712), ay(300), ax(506), ay(524), stroke, func(t float64) color.RGBA {
 			return mix(accentTop, accentBottom, t)
 		})
 		return img
@@ -169,7 +194,7 @@ func draw(n int) *image.RGBA {
 
 	col := func(x float64) {
 		// The heading rule.
-		fillRoundRect(img, s, at(x), at(300), w(176), w(26*thick), w(13*thick), func(t float64) color.RGBA {
+		fillRoundRect(img, s, ax(x), ay(300), w(176), w(26*thick), w(13*thick), func(t float64) color.RGBA {
 			return mix(inkTop, inkBottom, t)
 		})
 		lines := []struct {
@@ -187,7 +212,7 @@ func draw(n int) *image.RGBA {
 			}
 		}
 		for _, ln := range lines {
-			fillRoundRect(img, s, at(x), at(ln.y), w(ln.w), w(16*thick), w(8*thick), func(t float64) color.RGBA {
+			fillRoundRect(img, s, ax(x), ay(ln.y), w(ln.w), w(16*thick), w(8*thick), func(t float64) color.RGBA {
 				c := mix(inkTop, inkBottom, t)
 				c.A = 210
 				return c
@@ -198,23 +223,19 @@ func draw(n int) *image.RGBA {
 	col(592)
 
 	// The valley: the M's middle, in the accent, between the columns.
-	stroke := 30.0
-	if simplified {
-		stroke = 40
-	}
-	line(img, s, at(432), at(300), at(512), at(424), w(stroke), func(t float64) color.RGBA {
+	line(img, s, ax(432), ay(300), ax(512), ay(424), w(valley), func(t float64) color.RGBA {
 		return mix(accentTop, accentBottom, t)
 	})
-	line(img, s, at(512), at(424), at(592), at(300), w(stroke), func(t float64) color.RGBA {
+	line(img, s, ax(512), ay(424), ax(592), ay(300), w(valley), func(t float64) color.RGBA {
 		return mix(accentTop, accentBottom, t)
 	})
 	// Round the joints, as the SVG does with linecap and linejoin.
-	disc(img, s, at(432), at(300), w(stroke/2), accentTop)
-	disc(img, s, at(512), at(424), w(stroke/2), accentBottom)
-	disc(img, s, at(592), at(300), w(stroke/2), accentTop)
+	disc(img, s, ax(432), ay(300), w(valley/2), accentTop)
+	disc(img, s, ax(512), ay(424), w(valley/2), accentBottom)
+	disc(img, s, ax(592), ay(300), w(valley/2), accentTop)
 
 	// The baseline under both columns.
-	fillRoundRect(img, s, at(256), at(612), w(512), w(6*thick), w(3*thick), func(t float64) color.RGBA {
+	fillRoundRect(img, s, ax(256), ay(612), w(512), w(6*thick), w(3*thick), func(t float64) color.RGBA {
 		c := mix(inkTop, inkBottom, t)
 		c.A = 56
 		return c

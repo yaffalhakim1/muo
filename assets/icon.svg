@@ -60,9 +60,15 @@
 
        Each column is a page: a heading rule, then lines of body text that
        shorten as they descend, the way a paragraph does. The two columns are
-       the M's stems; the accent diagonal between them is its valley. -->
-  <g>
-    <!-- Left column -->
+       the M's stems; the accent diagonal between them is its valley.
+
+       The mark is centred in the plate rather than drawn at the numbers below
+       as they stand: those put the block of text — the valley's round cap at
+       its top, the last line's foot at its bottom — 96.5 above the plate's
+       middle, so the group is moved down to land that block's centre on the
+       plate's. The baseline's hairline keeps its own air below instead of
+       counting as mass, which would lift the ink that actually reads. -->
+  <g transform="translate(0, 96.5)">
     <g fill="url(#ink)">
       <rect x="256" y="300" width="176" height="26" rx="13"/>
       <rect x="256" y="362" width="176" height="16" rx="8" opacity="0.82"/>
