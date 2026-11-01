@@ -39,7 +39,10 @@ func (r *Reader) welcome(c *ui.Context, pal pagePalette) {
 		Ease:     ui.EaseOut,
 	}))
 	root.Children(func() {
-		ui.Column(c).Width(welcomeMeasure).MaxWidthPercent(100).
+		// The invitation is one group, and the page has nothing else on it: it
+		// is named so it is met as a block rather than as five loose widgets by
+		// anyone crossing the page without seeing it.
+		ui.Column(c).Width(welcomeMeasure).MaxWidthPercent(100).Label("Welcome").
 			AlignItems(ui.Center).Children(func() {
 			// The wordmark is set large, in the page's serif, at the weight a
 			// title takes: the name of the thing, before any explanation of it.

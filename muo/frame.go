@@ -219,15 +219,18 @@ func (r *Reader) frameView(c *ui.Context) {
 // Zen slides it away rather than unbuilt it: the header's box collapses to its
 // own height times the reveal, so the bar travels up out of the window while
 // the page — whose inset never changes — keeps its place to the line.
+//
+// The reveal lives on the box that moves rather than on a row beside it. A Fill()
+// row is a sibling of the page in the window's column, and a sibling that draws
+// nothing still takes a share of the height: the page is then solved against what
+// is left, and the empty page's paper stopped at the invitation's last line.
 func (r *Reader) headerOverlay(c *ui.Context, bar ui.TitleBar, left, right bool) {
-	row := ui.Row(c).Fill()
+	box := ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(headerHeight)
 	// The reveal rides the same spring the panels do: one restrained slide is
 	// the window's whole motion vocabulary, and Zen is a panel in spirit —
 	// a piece of chrome yielding its room to the page.
-	h := row.AnimateTo("zenHeader", boolToFloat(!r.zen), panelSlide(c))
-	ui.Box(c).Absolute().Top(0).Left(0).Right(0).
-		Height(headerHeight).
-		Transform(ui.Translation(0, -headerHeight*(1-h))).
+	h := box.AnimateTo("zenHeader", boolToFloat(!r.zen), panelSlide(c))
+	box.Transform(ui.Translation(0, -headerHeight*(1-h))).
 		Opacity(h).
 		Children(func() {
 			if r.zen {
@@ -257,7 +260,11 @@ func (r *Reader) readingColumnView(c *ui.Context, bar ui.TitleBar, top float32) 
 		}
 		box.Children(func() {
 			if r.doc == nil {
-				ui.Box(c).Fill().Background(pal.paperColor()).Children(func() {
+				// The paper takes the reading area rather than the invitation's
+				// height: a page that ends where its last line does is a window
+				// with a bare foot, which is the one thing an empty page cannot
+				// look like. It is named so the surface itself can be measured.
+				ui.Box(c).Fill().Label("Page").Background(pal.paperColor()).Children(func() {
 					r.welcome(c, pal)
 				})
 			} else {
