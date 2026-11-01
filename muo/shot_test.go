@@ -44,10 +44,26 @@ func TestShots(t *testing.T) {
 		dark   bool
 		width  int
 		height int
+		// scale is the display's, for the shots that check what a Retina window
+		// draws: the tester renders device pixels, so the image is scaled.
+		scale float32
 	}
 	shots := []shot{
 		{name: "empty-light", width: 1100, height: 760},
 		{name: "empty-dark", width: 1100, height: 760, dark: true},
+		// The empty page at the sizes a reader actually gives it: wider than the
+		// design's own shot, tall enough that the invitation's centring shows,
+		// short enough that it has to give, and at 2x, which is where a page that
+		// stops short of the window's foot is most obvious.
+		{name: "empty-wide-light", width: 1440, height: 860},
+		{name: "empty-wide-dark", width: 1440, height: 860, dark: true},
+		{name: "empty-tall-light", width: 1280, height: 1150},
+		{name: "empty-tall-dark", width: 1280, height: 1150, dark: true},
+		{name: "empty-tall-2x", width: 1280, height: 1150, scale: 2},
+		{name: "empty-short-light", width: 1280, height: 600},
+		{name: "empty-library-light", width: 1100, height: 760, setup: func(r *Reader) {
+			r.showLibrary = true
+		}},
 		{name: "doc-light", width: 1100, height: 760, setup: func(r *Reader) { r.OpenIn(sample) }},
 		{name: "doc-wide-light", width: 1440, height: 860, setup: func(r *Reader) { r.OpenIn(sample) }},
 		{name: "doc-wide-dark", width: 1440, height: 860, dark: true, setup: func(r *Reader) { r.OpenIn(sample) }},
@@ -101,6 +117,9 @@ func TestShots(t *testing.T) {
 		}
 		tt := ui.NewTester(r.FrameView, s.width, s.height)
 		tt.SetDark(s.dark)
+		if s.scale != 0 {
+			tt.SetScale(s.scale)
+		}
 		tt.Frame()
 		tt.Frame()
 		chromeFamily = ""
