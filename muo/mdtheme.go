@@ -105,7 +105,15 @@ func (r *Reader) pageTheme(c *ui.Context, pal pagePalette) *markdown.Theme {
 	// pasted in. The recess is a mix of the page's own two colors, so it follows
 	// both appearances and Increase Contrast.
 	block := mixColor(pal.paper, pal.ink, 0.06)
-	md.CodeBackground = uiRGB(mixColor(pal.paper, pal.ink, 0.09))
+	// A code span is drawn as a pill that hugs its glyphs, with side padding of
+	// 0.22 em of the *code's* size (ui/richtext.go, backgrounds). At the body's
+	// size that padding plus the serif's own word space opened a gap wider than
+	// a space on each side of every chip, which made a paragraph of inline code
+	// read as loose. A size 0.86 of the body tightens the pill without taking
+	// the mono below the size at which it still reads as code, and a lighter
+	// tint keeps the chip a recess rather than a highlight.
+	md.CodeSize = 0.86
+	md.CodeBackground = uiRGB(mixColor(pal.paper, pal.ink, 0.07))
 	md.Code = pal.inkColor()
 	md.CodeBlockBackground = uiRGB(block)
 	md.CodeBlockBorder = uiRGB(mixColor(pal.paper, pal.ink, 0.02))
