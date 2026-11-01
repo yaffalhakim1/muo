@@ -3,6 +3,54 @@
 Each `## <version>` section becomes the release notes for that version, and the
 update window shows it when an installed app offers the update.
 
+## 0.4.0
+
+The window keeps its promises, and the page fits the room it is given.
+
+- **The reading experience, polished.** The inline code pill is set at the
+  page's own size on a quieter tint, so a passage of inline code reads as
+  prose with marks rather than as a row of badges. The window's copy says
+  each thing once, in the reader's voice: the footer reports where the file
+  lives, the header carries the measure alone, and the left pane is Files
+  wherever it is named.
+- **The window answers for itself.** `?` opens a shortcuts sheet — the footer
+  always promised it. Format says what it changed: the header's dot turns
+  amber while the window's copy differs from the file on disk, and Edit ›
+  Undo Format (⌘Z) takes it back. ⌘B toggles the files pane correctly. PDF
+  pages show a spinner while they render and a Try Again button when they
+  fail. The type-size buttons go quiet at the ends of their travel.
+- **A page that moves the way the window moves.** Zen slides the header and
+  footer away on the same spring the panels ride, and the text keeps its
+  place to the line. Find opens without the page jumping. Panels, outline
+  rows, buttons and the appearance switch animate over 120–180 ms, and the
+  page counter and reading progress roll as counters do.
+- **The first run is a page, not a form.** An empty window opens on the
+  welcome — the invitation centred on paper that fills the window, the one
+  brand mark — with both panes folded. The files panel says what will fill
+  it rather than showing a void, and the recent list lives where a document
+  is open.
+- **The page is set in Newsreader.** The serif is the page; Inter stays
+  bundled one line away. Headings, weights and leading follow the face.
+
+Fixed:
+
+- **A wide table was cropped at its right end.** The renderer caps each
+  column at a fixed width and scrolls what does not fit, but a three-column
+  table of long cells laid out wider than the page, and the scroll showed
+  as a silent crop. The cap now follows the room the page has, divided by
+  the columns a prose table plausibly has, so a wide table wraps and a
+  five-column one still fits. A table that genuinely cannot fit still
+  scrolls.
+- **The footer vanished with a document open.** The window's row of page
+  and panels asked for the document's whole height as its own minimum, and
+  pushed the footer under the window's foot — every document shot drew the
+  page to the bottom edge. The row now grows into the space the footer
+  leaves, at every size, light and dark, with the end of a long document
+  still reachable.
+- **The app icon's mark sat off-centre in its plate.**
+- **A document that could not open was a dead end.** The error now offers
+  Open Another File and Close.
+
 ## 0.3.0
 
 The page is set in Inter, and the page's spacing has a rhythm.
