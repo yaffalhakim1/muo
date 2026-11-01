@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -121,6 +122,14 @@ func TestShots(t *testing.T) {
 			tt.SetScale(s.scale)
 		}
 		tt.Frame()
+		tt.Frame()
+		// Settle before capturing. The tester's clock stands still, so an
+		// animation that outlives two frames is captured half-done: the dark
+		// shots held the window mid-crossfade, its paper still light under
+		// dark chrome, because the paper's 180 ms fade had not been given the
+		// time to finish. A second covers every animation the window runs —
+		// the paper fade, the reveal's 300 ms, the panels' spring.
+		tt.Advance(time.Second)
 		tt.Frame()
 		chromeFamily = ""
 		pageFamilyName = familyInter
