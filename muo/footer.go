@@ -26,7 +26,8 @@ func (r *Reader) footer(c *ui.Context) {
 	t := c.Theme()
 
 	row := ui.Row(c).FillWidth().Height(footerHeight).Shrink(0).
-		Padding(0, t.Space(5)).AlignItems(ui.Center).Gap(t.Space(4))
+		Padding(0, t.Space(5)).AlignItems(ui.Center).Gap(t.Space(4)).
+		Label("Footer")
 	row.BorderWidth(1, 0, 0, 0).BorderColor(t.Border.Alpha(0.5))
 	// The footer is a surface for the same reason the header is: it is in the
 	// layout, so a material under it would be frosting the window's own paper.

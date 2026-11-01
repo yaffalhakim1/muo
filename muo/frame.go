@@ -172,7 +172,17 @@ func (r *Reader) frameView(c *ui.Context) {
 	// The page's column stays at its final width for the whole slide, and what
 	// moves is the panels' own clipping edge over it. The page does not reflow, so
 	// the frames cost their painting and nothing else.
-	row := ui.Row(c).Fill().AlignItems(ui.Stretch)
+	//
+	// The row grows rather than fills. Fill() asks for the window's whole
+	// height as the row's own, and a height a child names is one its parent
+	// must find room for: with a document open the reading column's scroll
+	// content is thousands of points tall, the row asked for that as its
+	// minimum, and the footer — its sibling below — was pushed under the
+	// window's foot. Grow(1) starts the row at no size and takes what the
+	// footer leaves, which is the space the page is actually given. The
+	// panels keep their height from AlignItems(Stretch), which sizes a
+	// child across its parent's line rather than by its content.
+	row := ui.Row(c).FillWidth().Grow(1).AlignItems(ui.Stretch)
 	r.libReveal = row.AnimateTo("library", boolToFloat(left), panelSlide(c))
 	r.outReveal = row.AnimateTo("outline", boolToFloat(right), panelSlide(c))
 
