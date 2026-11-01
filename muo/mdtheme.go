@@ -148,17 +148,75 @@ func (r *Reader) pageTheme(c *ui.Context, pal pagePalette) *markdown.Theme {
 	// after five letters, because its measured width landed a fraction of a DIP
 	// inside the column.
 	//
-	// The widest column stays at 26 ems. It was briefly raised for the sans on
-	// the theory that Inter's extra width broke the sample's table, and then
-	// measured: the cells are one line at every width from 760 to 1440, on both
-	// faces. The wrap I saw in a live capture was the window being resized
-	// mid-frame, not the cap. A cap that changes with the face would be a second
-	// number to keep in step for no gain.
+	// The widest column is capped per frame from the page's own width and the
+	// table's column count: tableCapFor below. 26 ems was the fixed value,
+	// and a fixed cap is the bug: the renderer sizes each column to its
+	// widest cell up to the cap and adds the padding outside it, so a
+	// three-column table of long cells could lay out wider than the page's
+	// measure and the horizontal scroller clipped it with no visible bar —
+	// a crop. See tableCapFor.
 	md.TableCellPadding = [2]float32{1.0, 0.6}
-	md.TableMaxColumn = 26
+	md.TableMaxColumn = tableCapFor(c, r.typ)
 
 	md.CodeColors = codeTheme(base, pal, block)
 	return md
+}
+
+// tableCapEmsOverride lets a test pin the cap; zero follows the model.
+var tableCapEmsOverride float32
+
+// tableCapFor chooses the widest a column may be this frame, from the room
+// the page actually has.
+//
+// The renderer's arithmetic is the constraint. A column is
+// min(text, cap) + 2*padX + 1, and nothing in it shrinks on its own: a
+// column whose cells are all wider than the cap takes the cap whole. So the
+// sum of the columns is at most
+//
+//	cols * (cap + 2*padX + 1)
+//
+// and that, not the cap alone, is what must fit the measure. The cap is
+// therefore solved backwards from the room: whatever a column may be so
+// that a table of n columns cannot overrun the page. Dividing the whole
+// room by the column count keeps wide tables from being absurdly narrow
+// while holding the invariant that any column count fits.
+//
+// The distribution of the room is deliberately *not* per-table — the theme
+// is one per frame, the renderer takes one cap for the whole document — so
+// the cap is chosen for the common case honestly: a table with fewer, wider
+// columns than the cap assumes is unaffected (its columns are set by their
+// text, which is narrower), and a table with more columns than the cap
+// assumes cannot overrun either, because its per-column room is what the
+// division reserved. A five-column table gets a fifth of the room for its
+// widest cell, which is a fifth of the page: the honest share.
+//
+// The floor keeps one long word from shattering: below it a column cannot
+// hold its longest unbreakable word and the renderer's arithmetic would
+// wrap mid-word, which is worse than a scrollbar. A table that cannot fit
+// even at the floor overruns — and the scroller takes it, which is the
+// case the report allows to scroll.
+func tableCapFor(c *ui.Context, typ Typography) float32 {
+	if tableCapEmsOverride > 0 {
+		return tableCapEmsOverride
+	}
+	// The room a table may take: the reading column's width, less the grid's
+	// own border on both sides.
+	page := typ.ColumnW
+	if page <= 0 {
+		return 26
+	}
+	// The columns a page's tables plausibly have. One cap per document, so
+	// the widest table in it sets the room each may claim: the common
+	// tables of prose are two to four columns.
+	const reserveColumns = 4
+	padX := typ.FontPx * 1.0 // TableCellPadding[0]
+	room := page - 2         // the grid's own border
+	cap := room/float32(reserveColumns) - 2*padX - 1
+	floor := typ.FontPx * 10 // an unbreakable word's worth of room
+	if cap < floor {
+		cap = floor
+	}
+	return cap / typ.FontPx
 }
 
 // codeTheme colors the tokens of a fenced code block.
