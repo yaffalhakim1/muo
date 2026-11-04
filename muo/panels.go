@@ -203,11 +203,7 @@ func (r *Reader) openFilesList(c *ui.Context) {
 				Ease:     ui.EaseOut,
 			}))
 			if active {
-				// The design marks the chosen row the way the files list in its
-				// own frame does: an inset bar on the row's start edge, in the
-				// accent — the one colour a list spends on meaning.
-				row.BorderWidth(1).BorderColor(t.Border.Alpha(0.6))
-				row.BorderStartWidth(2).BorderColor(palette(appearanceDark(c)).accent)
+				row.Border(1, t.Border.Alpha(0.6))
 			}
 			row.Children(func() {
 				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(1.5)).Children(func() {
@@ -215,6 +211,15 @@ func (r *Reader) openFilesList(c *ui.Context) {
 					// same signal every list in this app uses. It used to carry
 					// a coloured dot and the word "active" as well — three marks
 					// for one fact, in a panel that holds a single file.
+					//
+					// The accent bar on the start edge is drawn as its own box
+					// rather than as a border: the toolkit gives a row one border
+					// colour for every side, so a start-only border would put the
+					// accent on all four and read as a selection outline.
+					if active {
+						ui.Box(c).Width(2).Height(t.Rem(1)).Radius(1).Shrink(0).
+							Background(palette(appearanceDark(c)).accent)
+					}
 					ui.Text(c, d.Title).FontSize(typeCallout).
 						TextColor(t.Text).SingleLine().Grow(1)
 				})

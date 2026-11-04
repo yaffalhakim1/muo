@@ -56,8 +56,9 @@
   --ink-2: #666666;
   --ink-3: #8f8f8c;
 
-  /* One accent, carried over from the app so the page and the window agree. */
-  --accent: #35577a;
+  /* One accent, carried over from the app so the page and the window agree:
+     the rust the app draws on links, the chosen row and the focus ring. */
+  --accent: #b4532a;
   --accent-ink: #ffffff;
   --good: #2f7d4f;
   --near: #8a5d0e;
@@ -66,8 +67,12 @@
   --font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Motion. One curve, per the fluid dynamics rule. */
-  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Motion. One curve, per the fluid dynamics rule: weighted, decelerating into
+     place, never a browser default. Durations from the motion table. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 300ms;
+  --dur-layout: 500ms;
+  --dur-reveal: 700ms;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -179,7 +184,7 @@ ul, ol { padding: 0; list-style: none; }
   font-weight: 500;
   padding: 8px 12px;
   border-radius: 9999px;
-  transition: color 700ms var(--ease), background 700ms var(--ease);
+  transition: color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
 }
 
 .island-links a:hover { color: var(--ink); background: var(--bg-soft); }
@@ -197,7 +202,7 @@ ul, ol { padding: 0; list-style: none; }
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: transform 700ms var(--ease), background 700ms var(--ease);
+  transition: transform var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
 }
 
 .island-cta:hover { background: #262626; }
@@ -302,20 +307,11 @@ ul, ol { padding: 0; list-style: none; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
   margin-bottom: 24px;
-}
-
-.eyebrow .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--good);
 }
 
 h1 {
@@ -361,7 +357,7 @@ h1 {
   text-decoration: none;
   border: 0;
   cursor: pointer;
-  transition: transform 700ms var(--ease), background 700ms var(--ease), box-shadow 700ms var(--ease);
+  transition: transform var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
 }
 
 .btn-primary {
@@ -402,10 +398,34 @@ h1 {
 }
 
 .hero-shot {
+  /* The hero is a crop, not a framed screenshot. A whole window with even air on
+     all four sides reads as a picture pasted into a page; the eye should land on
+     the page's type. It bleeds past the right edge of the column to the viewport
+     edge, so the window is cropped rather than displayed. */
   margin-top: 64px;
-  border-radius: 16px;
+  margin-right: calc(50% - 50vw);
+  border-radius: 16px 0 0 0;
   overflow: hidden;
+  aspect-ratio: 16 / 10;
   box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.04), 0 40px 80px -40px rgb(0 0 0 / 0.35);
+}
+
+.hero-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+@media (max-width: 860px) {
+  .hero-shot {
+    /* On a narrow screen the bleed would take the shot past the viewport and
+       the window's own words would be unreadable at that size, so it sits in
+       the column instead. */
+    margin-right: 0;
+    aspect-ratio: 4 / 3;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -753,7 +773,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
   cursor: pointer;
   list-style: none;
   text-wrap: balance;
-  transition: color 700ms var(--ease);
+  transition: color var(--dur-hover) var(--ease);
 }
 
 .faq summary::-webkit-details-marker { display: none; }
@@ -828,13 +848,14 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
   color: var(--ink-3);
 }
 
-.footer-inner a { color: var(--ink-2); text-decoration: none; transition: color 700ms var(--ease); }
+.footer-inner a { color: var(--ink-2); text-decoration: none; transition: color var(--dur-hover) var(--ease); }
 .footer-inner a:hover { color: var(--ink); }
 .footer-inner .spacer { flex: 1 1 auto; }
 
 @media (max-width: 640px) {
   .hero { padding: 120px 0 64px; }
-  h1 { font-size: 48px; }
+  h1 { font-size: 48px; letter-spacing: -0.02em; }
+  .hero-sub { font-size: 18px; }
   .tagline p { font-size: 36px; line-height: 40px; }
   .section, .tagline, .final { padding: 64px 0; }
   .specimen-body { padding: 24px; }
@@ -901,7 +922,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
 <!-- Hero -->
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Markdown reader for macOS and Windows</p>
+    <p class="eyebrow">Markdown reader for macOS and Windows</p>
     <h1>Read for hours without your eyes paying for it</h1>
     <p class="hero-sub">
       Muo solves the type size from your screen's density and how far you sit from it,
@@ -915,13 +936,13 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
       <a class="btn btn-quiet" href="https://github.com/yaffalhakim1/muo">Read the source</a>
     </div>
     <p class="hero-proof">
-      <span><b>6,686</b> lines of Go</span>
-      <span><b>114</b> tests</span>
+      <span><b>8,803</b> lines of Go</span>
+      <span><b>128</b> tests</span>
       <span><b>1</b> dependency</span>
       <span>Free, MIT licensed</span>
     </p>
     <div class="hero-shot">
-      <img src="shots/reading-light.png" alt="Muo with a document open: the files panel on the left, the reading column set in a serif in the middle, and the page outline on the right." width="1440" height="860" fetchpriority="high">
+      <img src="shots/reading-light.png" alt="Muo with a document open: the files panel on the left and the reading column set in Inter in the middle." width="1440" height="860" fetchpriority="high">
     </div>
   </div>
 </section>
@@ -1005,8 +1026,8 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
         <div class="icon" aria-hidden="true">
           <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><rect x="32" y="48" width="192" height="160" rx="16"/><path d="M96 48v160"/></svg>
         </div>
-        <h3>Three panes that fold away</h3>
-        <p>Files on the left, the page in the middle, the outline on the right. Every divider drags, every pane remembers.</p>
+        <h3>Two panes that fold away</h3>
+        <p>Files on the left, the page in the middle, the outline a keypress to the right. The page opens alone, with the measure, and every divider drags.</p>
       </article>
 
       <article class="card reveal">
@@ -1021,8 +1042,8 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
         <div class="icon" aria-hidden="true">
           <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M32 128a96 96 0 0 1 192 0"/><path d="M128 128 168 96"/><circle cx="128" cy="128" r="12"/></svg>
         </div>
-        <h3>The gauge in the title bar</h3>
-        <p>One readout, always visible: the apparent size and whether it landed in the band. It is the only number the window shows.</p>
+        <h3>The gauge, where you set the size</h3>
+        <p>Reading Settings puts the apparent size on a band, so you can see whether the type landed well. The header carries the one number the page promises: its character count.</p>
       </article>
 
       <article class="card reveal">
@@ -1030,7 +1051,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
           <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M128 216V56"/><path d="m80 104 48-48 48 48"/><rect x="40" y="152" width="176" height="64" rx="16"/></svg>
         </div>
         <h3>It remembers</h3>
-        <p>Your place in each document, the width of each pane, which panes you folded, and the files you had open.</p>
+        <p>Your place in each document, the width of each pane, which panes you folded, the files you had open, and whether you chose light or dark.</p>
       </article>
     </div>
   </div>
@@ -1074,7 +1095,7 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
 
     <div class="shots">
       <figure class="shot wide reveal">
-        <img src="shots/reading-light.png" alt="Muo in light appearance: the files panel, the reading column in a serif, the outline panel, and the reading metadata in the header." width="1440" height="860" loading="lazy">
+        <img src="shots/reading-light.png" alt="Muo in light appearance: the files panel on the left, the reading column in Inter, and the measure in the header." width="1440" height="860" loading="lazy">
         <figcaption>Light. The page is the only opaque surface.</figcaption>
       </figure>
       <figure class="shot reveal">
@@ -1088,8 +1109,8 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
     </div>
 
     <div class="stats">
-      <div class="stat reveal"><b>6,686</b><span>lines of Go</span></div>
-      <div class="stat reveal"><b>99</b><span>tests</span></div>
+      <div class="stat reveal"><b>8,803</b><span>lines of Go</span></div>
+      <div class="stat reveal"><b>128</b><span>tests</span></div>
       <div class="stat reveal"><b>0.32&deg;</b><span>target angle</span></div>
       <div class="stat reveal"><b>72</b><span>characters per line</span></div>
     </div>
@@ -1124,8 +1145,8 @@ input[type="range"]:active::-moz-range-thumb { transform: scale(0.94); }
       </details>
 
       <details class="reveal">
-        <summary>What is the number in the title bar?<svg class="chev" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" aria-hidden="true"><path d="M40 128h176"/><path d="M128 40v176"/></svg></summary>
-        <div class="answer"><p>The apparent height of a capital letter, in degrees, followed by the character count. Below 0.26 degrees the eye leans in. Above 0.38 the return sweep gets unreliable. The marker's colour says which side of the band you are on.</p></div>
+        <summary>What is the number in the header?<svg class="chev" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" aria-hidden="true"><path d="M40 128h176"/><path d="M128 40v176"/></svg></summary>
+        <div class="answer"><p>The character count the column actually holds, which is the promise the page keeps. Reading Settings carries the second number, the apparent height of a capital letter in degrees: below 0.26 the eye leans in, above 0.38 the return sweep gets unreliable, and a marker shows which side of the band you are on.</p></div>
       </details>
 
       <details class="reveal">

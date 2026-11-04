@@ -68,6 +68,23 @@ func TestShots(t *testing.T) {
 		{name: "doc-light", width: 1100, height: 760, setup: func(r *Reader) { r.OpenIn(sample) }},
 		{name: "doc-wide-light", width: 1440, height: 860, setup: func(r *Reader) { r.OpenIn(sample) }},
 		{name: "doc-wide-dark", width: 1440, height: 860, dark: true, setup: func(r *Reader) { r.OpenIn(sample) }},
+		// The landing page's hero and proof shots. These carry the files pane,
+		// because the pane is what makes the frame read as this reader rather
+		// than as any page of text: a hero of an empty left third is a blank
+		// band, which is the fault a product shot exists to avoid.
+		{name: "hero-light", width: 1440, height: 900, setup: func(r *Reader) {
+			r.OpenIn(sample)
+			r.showLibrary = true
+		}},
+		{name: "hero-dark", width: 1440, height: 900, dark: true, setup: func(r *Reader) {
+			r.OpenIn(sample)
+			r.showLibrary = true
+		}},
+		{name: "hero-panes-light", width: 1440, height: 900, setup: func(r *Reader) {
+			r.OpenIn(sample)
+			r.showLibrary = true
+			r.showOutline = true
+		}},
 		{name: "doc-dark", width: 1100, height: 760, dark: true, setup: func(r *Reader) { r.OpenIn(sample) }},
 		{name: "blocks-light", width: 1100, height: 1500, setup: func(r *Reader) { r.OpenIn(all) }},
 		{name: "blocks-dark", width: 1100, height: 1500, dark: true, setup: func(r *Reader) { r.OpenIn(all) }},
@@ -131,7 +148,9 @@ func TestShots(t *testing.T) {
 		// the paper fade, the reveal's 300 ms, the panels' spring.
 		tt.Advance(time.Second)
 		tt.Frame()
-		chromeFamily = ""
+		// The chrome's face is what ShellTheme reads, and the shots must show the
+		// window the reader gets: resetting it to "" would photograph a
+		// system-font chrome the app no longer draws.
 		pageFamilyName = familyInter
 		f, err := os.Create(filepath.Join(dir, s.name+".png"))
 		if err != nil {
