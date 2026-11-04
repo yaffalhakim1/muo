@@ -3,6 +3,29 @@
 Each `## <version>` section becomes the release notes for that version, and the
 update window shows it when an installed app offers the update.
 
+## 0.5.0
+
+The calm reader: the page and the frame follow one design, in both appearances.
+
+- **A new palette.** The page is a warm off-white on warm charcoal, the chrome
+  a step deeper, and one rust accent carries every interactive mark — links,
+  the chosen row, the progress of a selection. No more cool grey meeting warm
+  cream at a hairline.
+- **The page is set in Inter.** The bundled sans, with true italics, quieter
+  heading weights and leading that opens to 1.8 at reading sizes, so a long
+  document no longer feels cramped. Newsreader and a serif chain (Charter,
+  Iowan Old Style, Georgia) stay selectable on the fonts page.
+- **The chrome is monospace.** Header, panes and the status pill read as an
+  instrument panel around a page of prose, the way the design draws them.
+- **The outline pane starts folded.** The page and its measure are the first
+  thing on screen; the outline is one keypress away. The choice is remembered
+  as before.
+- **The appearance choice is saved.** Pick Light or Dark and the app comes
+  back the way you left it, instead of following the desktop's overnight
+  switch.
+- **The progress hairline is gone.** The status pill already carries the
+  percent; the bar said it twice.
+
 ## 0.4.0
 
 The window keeps its promises, and the page fits the room it is given.

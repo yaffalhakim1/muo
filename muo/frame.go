@@ -211,11 +211,10 @@ func (r *Reader) frameView(c *ui.Context) {
 		r.footer(c)
 	}
 
-	// The bar is over everything: it is the one mark that belongs to the document
-	// rather than to the window.
-	r.readingProgressBar(c)
 	// The pill floats over the page's foot, and is drawn after it so it is on
-	// top of what it reports on.
+	// top of what it reports on. The old progress hairline under the header is
+	// gone: the pill already carries the percent, and one number said twice is
+	// a mark the eye learned to ignore.
 	r.pill(c)
 }
 

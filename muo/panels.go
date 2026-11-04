@@ -203,7 +203,11 @@ func (r *Reader) openFilesList(c *ui.Context) {
 				Ease:     ui.EaseOut,
 			}))
 			if active {
-				row.Border(1, t.Border.Alpha(0.6))
+				// The design marks the chosen row the way the files list in its
+				// own frame does: an inset bar on the row's start edge, in the
+				// accent — the one colour a list spends on meaning.
+				row.BorderWidth(1).BorderColor(t.Border.Alpha(0.6))
+				row.BorderStartWidth(2).BorderColor(palette(appearanceDark(c)).accent)
 			}
 			row.Children(func() {
 				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(1.5)).Children(func() {

@@ -109,7 +109,7 @@ func TestLineHeightTightensAsLinesShorten(t *testing.T) {
 		small, big float32 // smallest and largest leading the face may use
 	}{
 		{familyNewsreader, 1.7, 1.9},
-		{familyInter, 1.45, 1.7},
+		{familyInter, 1.45, 1.8},
 	} {
 		defer func(name string) { pageFamilyName = name }(pageFamilyName)
 		pageFamilyName = tc.family

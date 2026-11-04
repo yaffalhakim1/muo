@@ -61,22 +61,27 @@ func init() { pageFontErr = registerPageFont() }
 // PageFontError reports why the page's face could not be installed, or nil.
 func PageFontError() error { return pageFontErr }
 
-// The two families the page can be set in.
+// The three families the page can be set in.
 const (
 	familyNewsreader = "Newsreader"
 	familyInter      = "Inter"
 )
 
+// familySerif is the design's page face, as a fallback chain: Charter where it
+// exists (macOS, some Linux), Iowan Old Style beside it, Georgia everywhere
+// else — Windows has Georgia on every system. MyGo resolves the first family
+// the system or the app has, so one string covers all three platforms.
+const familySerif = "Charter, Iowan Old Style, Georgia"
+
 // pageFamilyName is the family the page is drawn in. It is a variable rather
-// than a constant so a test can render both without a second build, and so the
+// than a constant so a test can render each without a second build, and so the
 // choice is one line when it is made.
 //
-// The page is set in Newsreader, a serif. Inter stays bundled as the
-// alternative: a serif gives prose a rhythm to ride, and the choice was made
-// by looking at both — the serif is the page, the sans is software. Both
-// families branch where the difference matters: the heading weights in
-// headingWeightsFor and the reading leading in readingLineHeight.
-var pageFamilyName = familyNewsreader
+// The page is set in Inter, the sans. Newsreader and the design's serif chain
+// stay available as alternatives. Both bundled families branch where the
+// difference matters: the heading weights in headingWeightsFor and the reading
+// leading in readingLineHeight.
+var pageFamilyName = familyInter
 
 // pageFamily is the family the page is set in, as Font and the Markdown theme
 // take it.

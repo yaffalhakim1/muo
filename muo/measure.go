@@ -223,9 +223,7 @@ func headingWeightsFor(family string) [6]int {
 		return [6]int{700, 600, 550, 550, 550, 500}
 	}
 	return [6]int{400, 600, 400, 600, 600, 400}
-}
-
-// headingWeights is the current face's heading weights.
+}// headingWeights is the current face's heading weights.
 func headingWeights() [6]int { return headingWeightsFor(pageFamilyName) }
 
 // headingPx is a heading's type size, from the body size: the page's hierarchy

@@ -176,12 +176,14 @@ type settingsState struct {
 func New() *Reader {
 	// The window comes back as the reader left it: the panes' widths, and which of
 	// them were open. A layout saved before the panes' visibility was kept has no
-	// answer for it, so those default to open — except on the first run, where
-	// there is no layout at all: an empty window opens on the page and its
-	// invitation, not on a panel with nothing in it.
+	// answer for it, so the library defaults to open and the outline to closed —
+	// the design keeps the page and its measure the first thing on screen, with
+	// the outline one keypress away — except on the first run, where there is no
+	// layout at all: an empty window opens on the page and its invitation, not on
+	// a panel with nothing in it.
 	layout := loadLayout()
 	firstRun := layoutFresh
-	library, outline := true, true
+	library, outline := true, false
 	if layout.Library != nil {
 		library = *layout.Library
 	}
@@ -203,6 +205,15 @@ func New() *Reader {
 		sidebarW:      clampPanel(layout.SidebarWidth),
 		outlineW:      clampPanel(layout.OutlineWidth),
 	}
+}
+
+// StartingAppearance is the appearance choice the saved layout carries, so the
+// app can set the window's theme source before the first window exists: a
+// reader who fixed the page to Dark finds it dark at launch, not for one frame
+// while the saved choice is still on its way.
+func StartingAppearance() AppearanceMode {
+	l := loadLayout()
+	return AppearanceMode(l.Appearance)
 }
 
 // Attach gives the reader its window, which it needs for async work and for

@@ -29,6 +29,10 @@ type layoutState struct {
 	// as "closed", and so takes the default of open.
 	Library *bool `json:"library,omitempty"`
 	Outline *bool `json:"outline,omitempty"`
+	// Appearance is the reader's light/dark choice: 0 system, 1 light, 2 dark.
+	// Zero means "follow the desktop", which is also what an old layout file
+	// without the field reads as, so no pointer is needed.
+	Appearance uint8 `json:"appearance,omitempty"`
 }
 
 const layoutFile = "layout.json"
@@ -110,7 +114,9 @@ func saveLayout(l layoutState) error {
 	return os.Rename(tmp, path)
 }
 
-// SaveLayout writes the window's layout, as the app closes.
+// SaveLayout writes the window's layout, as the app closes, with the reader's
+// appearance choice beside it: a reader who fixed the page to light by day
+// finds it light again, not whatever the desktop switched to overnight.
 func (r *Reader) SaveLayout() error {
 	library, outline := r.showLibrary, r.showOutline
 	return saveLayout(layoutState{
@@ -118,5 +124,6 @@ func (r *Reader) SaveLayout() error {
 		OutlineWidth: clampPanel(r.outlineW),
 		Library:      &library,
 		Outline:      &outline,
+		Appearance:   uint8(AppearanceMode(appearanceMode.Load())),
 	})
 }

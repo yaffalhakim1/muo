@@ -100,11 +100,14 @@ func (r *Reader) pageTheme(c *ui.Context, pal pagePalette) *markdown.Theme {
 	// sub-heading" without making it smaller than what it introduces.
 	md.Headings[5].Color = pal.mutedColor()
 
-	// Code sits slightly recessed from the page, never inverted: a dark panel in
-	// a light page or a light one in a dark page reads as a different surface
-	// pasted in. The recess is a mix of the page's own two colors, so it follows
-	// both appearances and Increase Contrast.
-	block := mixColor(pal.paper, pal.ink, 0.06)
+	// Code sits on the design's own recessed tone, a flat token rather than a
+	// mix of the page's two colors: light #f1ede4, dark #292621. It is a step
+	// off the paper in each appearance, and the token colors are checked
+	// against exactly this value.
+	block := rgbColor{0xf1, 0xed, 0xe4}
+	if pal.dark {
+		block = rgbColor{0x29, 0x26, 0x21}
+	}
 	// A code span is drawn as a pill that hugs its glyphs, with side padding of
 	// 0.22 em of the *code's* size (ui/richtext.go, backgrounds). At the body's
 	// size that padding plus the serif's own word space opened a gap wider than
@@ -116,7 +119,7 @@ func (r *Reader) pageTheme(c *ui.Context, pal pagePalette) *markdown.Theme {
 	md.CodeBackground = uiRGB(mixColor(pal.paper, pal.ink, 0.07))
 	md.Code = pal.inkColor()
 	md.CodeBlockBackground = uiRGB(block)
-	md.CodeBlockBorder = uiRGB(mixColor(pal.paper, pal.ink, 0.02))
+	md.CodeBlockBorder = uiRGB(block)
 	md.CodeBlockRadius = 10
 	md.CodeBlockPadding = 0.95
 	md.Checkbox = uiRGB(triple(palette(pal.dark).accent))

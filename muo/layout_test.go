@@ -49,8 +49,9 @@ func TestLayoutSurvivesARestart(t *testing.T) {
 }
 
 // A layout saved before the panes' visibility was kept has no answer for it, so
-// the panes open rather than disappearing: an old file must not make the app
-// look broken.
+// the panes take the app's own defaults rather than disappearing: an old file
+// must not make the app look broken. The defaults are the design's — library
+// open, outline folded.
 func TestOldLayoutOpensBothPanes(t *testing.T) {
 	dir := t.TempDir()
 	useStateDir(t, dir)
@@ -64,8 +65,8 @@ func TestOldLayoutOpensBothPanes(t *testing.T) {
 	layoutMu.Unlock()
 
 	r := New()
-	if !r.showLibrary || !r.showOutline {
-		t.Errorf("an old layout closed a pane: library=%v outline=%v",
+	if !r.showLibrary || r.showOutline {
+		t.Errorf("an old layout did not take the default panes: library=%v outline=%v",
 			r.showLibrary, r.showOutline)
 	}
 	if r.sidebarW != 250 || r.outlineW != 200 {

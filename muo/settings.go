@@ -178,6 +178,12 @@ func (r *Reader) settingsForm(c *ui.Context) {
 	}
 	if mode != int(appearanceMode.Load()) {
 		setAppearance(AppearanceMode(mode))
+		// The choice is written now, not only at close: a reader who picks
+		// Dark and closes the window from the system's own button still finds
+		// it dark next time.
+		if err := r.SaveLayout(); err != nil {
+			c.Toast("Could not save the appearance")
+		}
 	}
 }
 

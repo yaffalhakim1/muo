@@ -19,6 +19,10 @@ import (
 //go:embed resources/icon.png
 var iconPNG []byte
 
+// appearance is the reader's saved choice, applied to the reader package once
+// it is running.
+var appearance muo.AppearanceMode
+
 func main() {
 	// A file named on the command line is opened first; anything opened later
 	// with the app joins it as another document.
@@ -38,9 +42,19 @@ func main() {
 		fmt.Fprintln(os.Stderr, "muo: registering the page font:", err)
 	}
 
-	// The window follows the desktop's appearance, not the app's
-	// (dark-mode.md › Best practices).
-	mygo.Theme.SetSource(mygo.ThemeSystem)
+	// The window follows the reader's own appearance choice when they made
+	// one, and the desktop when they did not.
+	src := mygo.ThemeSystem
+	if start := muo.StartingAppearance(); start != muo.AppearanceSystem {
+		switch start {
+		case muo.AppearanceLight:
+			src = mygo.ThemeLight
+		case muo.AppearanceDark:
+			src = mygo.ThemeDark
+		}
+		appearance = start
+	}
+	mygo.Theme.SetSource(src)
 	muo.SetAppearanceSource(mygo.Theme.SetSource)
 
 	// On macOS the app keeps its menu bar with no window, so its commands stay
@@ -73,6 +87,7 @@ func main() {
 		}
 
 		r.SetSidebarWidth(muo.SidebarWidth)
+		muo.SetAppearance(appearance)
 
 		win := mygo.NewWindow(mygo.WindowOptions{
 			Title:          "Muo",
@@ -108,9 +123,9 @@ func main() {
 		win.OnShow(func() { fitToDisplay(win) })
 		r.Attach(win)
 		win.OnClose(func(e *mygo.CloseEvent) {
-			// Where the reader stopped, and the window's own layout, are
-			// written before the window goes, so a crash in the close path
-			// cannot cost them either.
+			// Where the reader stopped, the window's own layout, and the
+			// appearance choice are written before the window goes, so a crash
+			// in the close path cannot cost them either.
 			if err := r.Save(); err != nil {
 				fmt.Fprintln(os.Stderr, "muo: saving your place:", err)
 			}

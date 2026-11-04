@@ -132,12 +132,19 @@ func readingLineHeight(fontPx float32) float32 {
 	if pageFamilyName == familyInter {
 		switch {
 		case fontPx < 17:
-			return 1.5
+			return 1.55
 		case fontPx < 21:
-			return 1.6
+			return 1.65
 		}
-		return 1.65
+		// The design sets its page at 1.8, and the reader agreed with it: a
+		// dense sans like Inter has a tall x-height and little air between
+		// the lines of its own, so at a long measure its band tops out looser
+		// than a UI sans would.
+		return 1.8
 	}
+	// The serif's leading, which covers both the bundled Newsreader and the
+	// design's own serif chain. The design sets 1.8 at its 18 px; the bands
+	// below keep that at the model's reading sizes.
 	switch {
 	case fontPx < 17:
 		return 1.72

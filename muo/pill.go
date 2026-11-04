@@ -42,26 +42,6 @@ func (r *Reader) readingProgress() float64 {
 	return f
 }
 
-// readingProgressBar draws the hairline across the top of the window. It is
-// absolute and pass-through, so it lies over the header without taking clicks
-// from it, and it is drawn last so it is over everything else.
-func (r *Reader) readingProgressBar(c *ui.Context) {
-	t := c.Theme()
-	f := r.readingProgress()
-	if f <= 0 || r.doc == nil {
-		return
-	}
-	// The hairline rides at the header's bottom edge, not the window's top:
-	// over the header itself it would draw across the document's name, and
-	// the edge it belongs to is the one the header's own hairline makes.
-	track := ui.Box(c).Absolute().Top(headerHeight-2).Left(0).Right(0).Height(2).
-		PassThrough().Background(ui.Transparent)
-	track.Children(func() {
-		ui.Box(c).WidthPercent(float32(f) * 100).FillHeight().
-			Background(t.TextMuted.Alpha(0.5))
-	})
-}
-
 // pill is the floating status mark at the foot of the page: the measure, the
 // two type-size commands, and how far the reader has got.
 //

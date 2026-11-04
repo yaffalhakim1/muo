@@ -12,7 +12,7 @@ import (
 // hairline read as two materials glued together rather than as one object.
 // That is the single defect this palette exists to remove.
 //
-// One colour is left over for meaning. The accent is an ink blue, because a
+// One colour is left over for meaning. The accent is a rust, because a
 // reader's interactive colour should be the colour of a pen annotation rather
 // than a brand: it marks links, the chosen row, the primary action and the
 // focus ring, and it appears nowhere else. The three grades the type model
@@ -50,21 +50,29 @@ type inkPalette struct {
 // one inverted: warm charcoal and warm grey ink, because pure black under white
 // text blooms at the edges, which is exactly what a reader must not do.
 //
+// The values are the design's own tokens ("muo – calm reader"): a warm
+// off-white page, a panel a step deeper for the chrome, near-black ink that
+// never reaches #000, hairlines that are the paper darkened, and one accent —
+// a rust the colour of a pen annotation — carried by everything interactive.
+// Light: bg #fbfaf7, panel #f3f0e9, text #2b2824, text2 #6b645a, line #e6e1d6,
+// accent #b4532a. Dark: bg #1d1b18, panel #25221e, text #e7e2d8,
+// text2 #a8a094, line #34302a, accent #e08a5c.
+//
 // Every text colour here clears 4.5:1 against both the paper and the chrome.
 func palette(dark bool) inkPalette {
 	if dark {
 		return inkPalette{
-			paper:      ui.Hex("#1a1a1c"),
-			chrome:     ui.Hex("#151517"),
-			raised:     ui.Hex("#242428"),
-			pressed:    ui.Hex("#2e2e33"),
-			border:     ui.Hex("#34343a"),
-			ink:        ui.Hex("#e8e3db"),
-			body:       ui.Hex("#d6d0c7"),
-			muted:      ui.Hex("#a29a90"),
-			accent:     ui.Hex("#7aa3cc"),
-			accentInk:  ui.Hex("#f2f6fb"),
-			accentFill: ui.Hex("#35618f"),
+			paper:      ui.Hex("#1d1b18"),
+			chrome:     ui.Hex("#25221e"),
+			raised:     ui.Hex("#2e2a25"),
+			pressed:    ui.Hex("#37322c"),
+			border:     ui.Hex("#34302a"),
+			ink:        ui.Hex("#e7e2d8"),
+			body:       ui.Hex("#e7e2d8"),
+			muted:      ui.Hex("#a8a094"),
+			accent:     ui.Hex("#e08a5c"),
+			accentInk:  ui.Hex("#1d1b18"),
+			accentFill: ui.Hex("#b4532a"),
 			good:       ui.Hex("#63bd89"),
 			near:       ui.Hex("#d9a441"),
 			bad:        ui.Hex("#e0776a"),
@@ -72,17 +80,17 @@ func palette(dark bool) inkPalette {
 		}
 	}
 	return inkPalette{
-		paper:      ui.Hex("#faf8f4"),
-		chrome:     ui.Hex("#f5f1ea"),
-		raised:     ui.Hex("#ebe4d8"),
-		pressed:    ui.Hex("#e2dacb"),
-		border:     ui.Hex("#e3ddd3"),
-		ink:        ui.Hex("#1c1a17"),
-		body:       ui.Hex("#2d2a26"),
-		muted:      ui.Hex("#746e65"),
-		accent:     ui.Hex("#3a5a7d"),
+		paper:      ui.Hex("#fbfaf7"),
+		chrome:     ui.Hex("#f3f0e9"),
+		raised:     ui.Hex("#ebe6db"),
+		pressed:    ui.Hex("#e2dccf"),
+		border:     ui.Hex("#e6e1d6"),
+		ink:        ui.Hex("#2b2824"),
+		body:       ui.Hex("#2b2824"),
+		muted:      ui.Hex("#6b645a"),
+		accent:     ui.Hex("#b4532a"),
 		accentInk:  ui.Hex("#ffffff"),
-		accentFill: ui.Hex("#3a5a7d"),
+		accentFill: ui.Hex("#b4532a"),
 		good:       ui.Hex("#2f7d4f"),
 		near:       ui.Hex("#8a5d0e"),
 		bad:        ui.Hex("#b3402f"),
@@ -146,15 +154,10 @@ func ShellTheme(c *ui.Context) *ui.Theme {
 	return &t
 }
 
-// chromeFamily is the family the chrome is set in: the sidebar, the panels, the
-// menus. Empty follows the desktop's interface font.
-//
-// Typora's own themes split here rather than anywhere else. Its serif theme sets
-// `header, .context-menu, .megamenu-content, footer` to PT Serif — the same face
-// as the page — while its sans themes set the same selectors to Segoe UI. Both
-// are defensible: a serif chrome reads as a book with a contents page, a sans
-// chrome reads as an app showing a document.
-var chromeFamily = ""
+// chromeFamily is the family the chrome is set in: the header, the panels, the
+// pill, the menus. The design sets every part of the frame in monospace at a
+// small size, which reads as an instrument panel around a page of serif prose.
+var chromeFamily = "monospace"
 
 // comfortColor is the tint the type readout carries: the model's grade of the
 // apparent size, so the one number the app computes says whether it landed

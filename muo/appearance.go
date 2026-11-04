@@ -50,6 +50,10 @@ func setAppearance(mode AppearanceMode) {
 // be exercised without a window.
 var appearanceAppliesSource func(source mygo.ThemeSource)
 
+// SetAppearance records the reader's choice from outside the package: the app
+// restores the saved one at startup, before any frame is built.
+func SetAppearance(mode AppearanceMode) { setAppearance(mode) }
+
 // SetAppearanceSource installs the hook that applies an appearance choice to
 // the window chrome. The app calls it once it is running; a test leaves it nil.
 func SetAppearanceSource(fn func(source mygo.ThemeSource)) {
