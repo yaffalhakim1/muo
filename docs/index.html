@@ -398,34 +398,36 @@ h1 {
 }
 
 .hero-shot {
-  /* The hero is a crop, not a framed screenshot. A whole window with even air on
-     all four sides reads as a picture pasted into a page; the eye should land on
-     the page's type. It bleeds past the right edge of the column to the viewport
-     edge, so the window is cropped rather than displayed. */
+  /* The hero is a crop, not the whole window: a full screenshot of an app whose
+     subject is small type, shown whole, reads as a screenshot pasted in. The
+     container caps its height so the window runs off the fold, and the image is
+     never drawn wider than its own column, which keeps the app's text at one
+     size however wide the screen is.
+     
+     The window dissolves at its foot instead of being sliced mid-sentence: the
+     top and sides stay whole, and the last third fades over the filler below the
+     fold. A mask, not an overlay, so it fades into the page's own ground. */
   margin-top: 64px;
-  margin-right: calc(50% - 50vw);
-  border-radius: 16px 0 0 0;
+  border-radius: 16px 16px 0 0;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
+  max-height: 460px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 98%);
   box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.04), 0 40px 80px -40px rgb(0 0 0 / 0.35);
 }
 
 .hero-shot img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left top;
+  height: auto;
 }
 
 @media (max-width: 860px) {
-  .hero-shot {
-    /* On a narrow screen the bleed would take the shot past the viewport and
-       the window's own words would be unreadable at that size, so it sits in
-       the column instead. */
-    margin-right: 0;
-    aspect-ratio: 4 / 3;
-  }
+  .hero-shot { max-height: 300px; }
+}
+
+@media (max-width: 860px) {
+  .hero-shot { max-height: 260px; }
 }
 
 /* ---------------------------------------------------------------------------
